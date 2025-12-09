@@ -1,0 +1,74 @@
+const socket = io();
+const token = localStorage.getItem("adminToken");
+
+if (!token) {
+  window.location.href = "/admin-login";
+}
+
+// Logout button
+document.getElementById("logout").addEventListener("click", () => {
+  localStorage.removeItem("adminToken");
+  window.location.href = "/admin-login";
+});
+
+// Fetch users
+async function fetchUsers() {
+  const res = await fetch("/admin/users", { headers: { Authorization: `Bearer ${token}` } });
+  const users = await res.json();
+  const table = document.getElementById("usersTable");
+
+  users.slice(0, users.length).forEach(user => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${user.name}</td>
+      <td>${user.email}</td>
+      <td>
+        <button onclick="deleteUser('${user._id}')">Delete</button>
+      </td>`;
+    table.appendChild(tr);
+  });
+}
+
+// Delete user
+async function deleteUser(userId) {
+  if (!confirm("Are you sure?")) return;
+  await fetch(`/admin/user/${userId}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${token}` }
+  });
+  location.reload();
+}
+
+// ------------------ WhatsApp Sessions ------------------
+function renderSessions(sessions) {
+  const table = document.getElementById("sessionsTable");
+  table.innerHTML = `<tr>
+    <th>Socket ID</th>
+    <th>Status</th>
+    <th>Action</th>
+  </tr>`;
+
+  sessions.forEach(s => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${s.socketId}</td>
+      <td>${s.connected ? "Connected" : "Disconnected"}</td>
+      <td>
+        <button onclick="logoutSession('${s.socketId}')">Disconnect</button>
+      </td>`;
+    table.appendChild(tr);
+  });
+}
+
+// Request sessions initially
+socket.emit("admin-watch-sessions");
+socket.on("whatsapp-sessions", renderSessions);
+
+// Disconnect session
+function logoutSession(socketId) {
+  socket.emit("admin-logout-session", socketId);
+  setTimeout(() => socket.emit("admin-watch-sessions"), 1000);
+}
+
+// Initial fetch
+fetchUsers();

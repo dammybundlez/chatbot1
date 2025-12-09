@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Main Dashboard - Multi-AI Bot</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/socket.io/socket.io.js"></script>
+  <style>
+    body { font-family: "Inter", sans-serif; }
+  </style>
+</head>
+
+<body class="bg-gray-100 flex">
+
+  <%- include('partials/aside') %>
+  <main class="flex-1 flex-col w-full mb-10">
+    <%- include('partials/header') %>
+
+    <h2 class="text-xl font-semibold text-gray-800 mb-2 md:px-8 px-4 py-3">Dashboard Overview</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:px-8 px-4">
+      <div class="bg-white space-y-9 shadow-md rounded-lg p-6">
+        <h3 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+          <img src="https://cdn-icons-png.flaticon.com/512/733/733585.png" class="w-6 h-6 mr-2">
+          WhatsApp Bot
+        </h3>
+        <div class="bg-amber-50 rounded-2xl shadow-md p-4 ring-1 ring-slate-100">
+          <div class="mt-4 text-sm text-slate-700 space-y-2">
+            <p class="font-medium text-slate-800">How to connect</p>
+            <ol class="list-decimal list-inside space-y-1 ml-1">
+              <li>Open WhatsApp on your phone → <span class="font-semibold">Linked devices</span>.</li>
+              <li>Tap <span class="font-semibold">Link a device</span>.</li>
+              <li>Scan the QR code shown below (or on the dashboard QR panel).</li>
+              <li>When connected, status will change to <span class="font-semibold text-green-600">Connected</span>.</li>
+            </ol>
+          </div>
+          <p class="mt-3 text-xs text-slate-500">
+            Tip: If you have issues, try restarting the bot or reloading the QR panel.
+          </p>
+        </div>
+        <a href="/whatsapp"
+          class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-lg shadow font-semibold inline-block">
+          Go to WhatsApp Setup
+        </a>
+      </div>
+
+      <div class="bg-white shadow-md rounded-lg p-6 relative">
+        <h3 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+          <img src="https://cdn-icons-png.flaticon.com/512/2111/2111646.png" class="w-6 h-6 mr-2">
+          Telegram Bot
+        </h3>
+
+        <p class="text-gray-600 text-sm mb-4">
+          Follow the steps below to connect your Telegram bot.
+        </p>
+
+        <div class="bg-amber-50 rounded-2xl p-6 shadow mb-4">
+          <h3 class="text-lg font-bold mb-3">How it works</h3>
+          <ol class="text-slate-700 text-sm space-y-2">
+            <li><span class="font-semibold">1.</span> Enter <code>API_ID</code>, <code>API_HASH</code> and <code>PHONE NUMBER</code>.</li>
+            <li><span class="font-semibold">2.</span> Submit and you will receive a code on Telegram.</li>
+            <li><span class="font-semibold">3.</span> Enter the code in the modal and, if prompted, your 2FA password.</li>
+            <li><span class="font-semibold">4.</span> Your UserBot will auto-reply using GPT and save a session so you don't log in again.</li>
+          </ol>
+        </div>
+
+        <a href="/telegram"
+          class="bg-blue-600 hover:bg-green-700 text-white px-6 py-2 rounded-lg shadow font-semibold inline-block">
+          Go to Telegram Setup
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const socket = io();
+
+    socket.on("wa-qr", qr => {
+      document.getElementById("wa-qr").innerHTML =
+        `<pre class='text-sm leading-tight text-center'>${qr}</pre>`;
+    });
+
+    socket.on("wa-status", status => {
+      document.getElementById("wa-status").innerHTML =
+        "Status: <span class='font-semibold " + (status === "CONNECTED" ? "text-green-600" : "text-red-600") + "'>" + status + "</span>";
+    });
+
+    socket.on("telegram-status", ({ userId, status }) => {
+      const el = document.getElementById("tg-status");
+      if (!el) return;
+      el.innerHTML = `Status: <span class="font-semibold ${status === "CONNECTED" ? "text-green-600" : "text-red-600"}">${status}</span>`;
+    });
+
+    function restartWA() {
+      socket.emit("wa-restart");
+      alert("Restarting WhatsApp bot...");
+    }
+  </script>
+
+</body>
+</html>

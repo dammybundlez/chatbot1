@@ -1,0 +1,41 @@
+{
+  "name": "chatbot",
+  "version": "1.0.0",
+  "description": "WhatsApp + Telegram AI chatbot",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "nodemon server.js",
+    "watch": "npx tailwindcss -i ./public/css/tailwind.css -o ./public/css/style.css --minify"
+  },
+  "dependencies": {
+    "@whiskeysockets/baileys": "^6.7.21",
+    "axios": "^1.13.2",
+    "bcryptjs": "^3.0.3",
+    "body-parser": "^2.2.1",
+    "connect-mongo": "^5.1.0",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "ejs": "^3.1.10",
+    "express": "^5.2.1",
+    "express-session": "^1.18.2",
+    "mongoose": "^9.0.0",
+    "node-fetch": "^3.3.2",
+    "node-telegram-bot-api": "^0.66.0",
+    "openai": "^6.9.1",
+    "pino": "^10.1.0",
+    "pnpm": "^10.24.0",
+    "qrcode": "^1.5.4",
+    "qrcode-terminal": "^0.12.0",
+    "socket.io": "^4.8.1",
+    "tailwindcss": "^3.4.3",
+    "telegram": "^2.26.22",
+    "twilio": "^5.10.6",
+    "whatsapp-web.js": "^1.34.2"
+  },
+  "devDependencies": {
+    "autoprefixer": "^10.4.22",
+    "nodemon": "^3.1.11",
+    "postcss": "^8.5.6"
+  }
+}

@@ -1,0 +1,43 @@
+<header class="flex justify-between items-center bg-white lg:px-8 px-4 py-1 md:py-4">
+        <div class="text-base hidden md:flex md:text-lg font-semibold capitalize text-gray-700">
+            Welcome, <%= user.name %>
+        </div>
+        <div class="flex items-center space-x-2 md:hidden md:hidden">
+        <i data-lucide="bot" class="w-7 h-7 text-amber-600"></i>
+        <h1 class="text-2xl font-extrabold text-amber-600">Mighty AI</h1>
+        </div>
+
+        <div class="text-gray-500 italic hidden md:flex">
+            Mighty AI – Your Smart Assistant
+        </div>
+        <div class="md:hidden flex items-center justify-between px-4 py-3 bg-white border-b border-gray-100">
+          <!-- Mobile Menu Button -->
+          <button id="mobileMenuBtn" class=" rounded-md hover:bg-gray-100">
+            <i data-lucide="menu" class="w-6 h-6"></i>
+          </button>
+        </div>
+</header>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>
+  lucide.createIcons();
+
+  const sidebar = document.getElementById("sidebar");
+  const menuBtn = document.getElementById("mobileMenuBtn");
+  const overlay = document.getElementById("overlay");
+  const cancel = document.getElementById("cancel");
+
+  menuBtn.addEventListener("click", () => {
+    sidebar.classList.toggle("-translate-x-full");
+    overlay.classList.toggle("hidden");
+  });
+
+  overlay.addEventListener("click", () => {
+    sidebar.classList.add("-translate-x-full");
+    overlay.classList.add("hidden");
+  });
+
+  cancel.addEventListener("click", () => {
+    sidebar.classList.add("-translate-x-full");
+    overlay.classList.add("hidden");
+  });
+</script>

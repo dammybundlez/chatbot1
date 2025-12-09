@@ -1,0 +1,243 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Telegram UserBot — Connect</title>
+  <link rel="stylesheet" href="/css/style.css">
+    <style>
+    body {
+      font-family: "Inter" , "san-serif";
+    }
+  </style>
+</head>
+<body class="bg-gray-100 flex">
+  <%- include('partials/aside') %>
+  <div class="w-full flex-1">
+    <%- include('partials/header') %>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 p-6">
+      <!-- LEFT: Form -->
+      <div class="bg-white rounded-2xl shadow p-6">
+        <h2 class="text-2xl font-bold mb-2">Connect Telegram</h2>
+        <p class="text-sm text-slate-500 mb-4">Enter your Telegram API credentials and phone to connect. Code & 2FA are filled in right from the UI.</p>
+
+        <form id="connectForm" class="space-y-3">
+          <div>
+            <label class="text-xs font-medium text-slate-600">API ID</label>
+            <input id="apiId" class="mt-1 w-full rounded-lg border px-3 py-2" placeholder="123456" />
+          </div>
+
+          <div>
+            <label class="text-xs font-medium text-slate-600">API Hash</label>
+            <input id="apiHash" class="mt-1 w-full rounded-lg border px-3 py-2" placeholder="abcdef..." />
+          </div>
+
+          <div>
+            <label class="text-xs font-medium text-slate-600">Phone</label>
+            <input id="phone" class="mt-1 w-full rounded-lg border px-3 py-2" placeholder="+2349012345678" />
+          </div>
+
+          <div class="pt-3">
+            <button id="startBtn" type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded-lg font-semibold">
+              Start Connection
+            </button>
+          </div>
+        </form>
+        <div id="status" class="mt-4 text-sm text-slate-600"></div>
+      </div>
+
+      <!-- RIGHT: How it works + logs -->
+      <div class="bg-amber-50 rounded-2xl p-6 shadow">
+        <h3 class="text-lg font-bold mb-3">How it works</h3>
+        <ol class="text-slate-700 text-sm space-y-2">
+          <li><span class="font-semibold">1.</span> Enter <code>API_ID</code>, <code>API_HASH</code> and <code>PHONE NUMBER</code>.</li>
+          <li><span class="font-semibold">2.</span> Submit and you will receive a code on Telegram.</li>
+          <li><span class="font-semibold">3.</span> Enter the code in the modal and, if prompted, your 2FA password.</li>
+          <li><span class="font-semibold">4.</span> Your UserBot will auto-reply using GPT and save a session so you don't log in again.</li>
+        </ol>
+        <div id="users" class="mt-5 font-medium"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="codeModal" class="fixed inset-0 bg-black/40 hidden items-center justify-center flex z-50">
+    <div class="bg-white rounded-xl p-6 w-[420px]">
+      <h3 class="text-lg font-semibold mb-2">Enter Telegram Code</h3>
+      <p class="text-sm text-slate-500 mb-4">We sent a code to your Telegram. Paste it below.</p>
+      <input id="codeInput" type="text" class="w-full rounded-lg border px-3 py-2 mb-3" placeholder="12345" />
+      <div class="flex gap-3">
+        <button id="codeSubmit" class="flex-1 bg-green-600 text-white rounded-lg py-2">Submit</button>
+        <button id="codeCancel" class="flex-1 bg-slate-200 rounded-lg py-2">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="passwordModal" class="fixed inset-0 bg-black/40 hidden items-center justify-center flex z-50">
+    <div class="bg-white rounded-xl p-6 w-[420px]">
+      <h3 class="text-lg font-semibold mb-2">Enter 2FA Password</h3>
+      <p class="text-sm text-slate-500 mb-4">Your Telegram account requires a password. Enter it to finish login.</p>
+      <input id="passwordInput" type="password" class="w-full rounded-lg border px-3 py-2 mb-3" placeholder="Password" />
+      <div class="flex gap-3">
+        <button id="passwordSubmit" class="flex-1 bg-indigo-600 text-white rounded-lg py-2">Submit</button>
+        <button id="passwordCancel" class="flex-1 bg-slate-200 rounded-lg py-2">Cancel</button>
+      </div>
+    </div>
+  </div>
+</body>
+  <script src="/socket.io/socket.io.js"></script>
+<script>
+const socket = io("http://localhost:3000");
+const usersEl = document.getElementById("users");
+const userData = {}; 
+
+// Helper: add or update user status box
+function addOrUpdateUser(userId, status) {
+  let userEl = document.getElementById(`user-${userId}`);
+  if (!userEl) {
+    userEl = document.createElement("div");
+    userEl.id = `user-${userId}`;
+    userEl.style.marginBottom = "10px";
+    usersEl.appendChild(userEl);
+
+    const reconnectBtn = document.createElement("button");
+    reconnectBtn.textContent = "Reconnect";
+    reconnectBtn.style.marginLeft = "10px";
+    reconnectBtn.onclick = async () => {
+      const user = userData[userId];
+      if (!user) return alert("User info missing!");
+      reconnectBtn.disabled = true;
+      reconnectBtn.textContent = "Reconnecting...";
+      try {
+        const res = await fetch("/connect", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(user)
+        });
+        const data = await res.json();
+        console.log("Reconnect response:", data);
+      } catch (err) {
+        console.error(err);
+        alert("Reconnect failed: " + err.message);
+      } finally {
+        reconnectBtn.disabled = false;
+        reconnectBtn.textContent = "Reconnect";
+      }
+    };
+    userEl.appendChild(reconnectBtn);
+  }
+
+  userEl.dataset.status = status;
+  userEl.style.color = status === "CONNECTED" ? "green" : "red";
+  userEl.firstChild?.remove();
+  const statusText = document.createTextNode(`User ${userId} Status: ${status} `);
+  userEl.prepend(statusText);
+}
+
+// Listen to backend Telegram status events
+socket.on("telegram-status", ({ userId, status }) => {
+  addOrUpdateUser(userId, status);
+});
+
+// Log helper
+function log(...args) {
+  console.log(...args);
+}
+
+// Connect form
+document.getElementById("connectForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const apiId = document.getElementById("apiId").value.trim();
+  const apiHash = document.getElementById("apiHash").value.trim();
+  const phone = document.getElementById("phone").value.trim();
+
+  if (!apiId || !apiHash || !phone) return alert("Fill all fields");
+
+  // Use timestamp as temporary userId if you don't have real users
+  const userId = Date.now();
+  userData[userId] = { userId, apiId, apiHash, phone };
+
+  document.getElementById("startBtn").disabled = true;
+  document.getElementById("startBtn").textContent = "Connecting...";
+
+  try {
+    const res = await fetch("/connect", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userId, apiId, apiHash, phone })
+    });
+    const data = await res.json();
+    log("CONNECT ->", data);
+
+    if (data.status === "CODE_SENT") {
+      document.getElementById("codeModal").classList.remove("hidden");
+    } else if (data.status === "ALREADY_LOGGED_IN") {
+      alert("Already logged in. Auto-reply enabled.");
+    } else {
+      alert("Error: " + (data.message || JSON.stringify(data)));
+    }
+  } catch (err) {
+    console.error(err);
+    alert("Connect failed: " + err.message);
+  } finally {
+    document.getElementById("startBtn").disabled = false;
+    document.getElementById("startBtn").textContent = "Start Connection";
+  }
+});
+
+// CODE modal
+document.getElementById("codeSubmit").addEventListener("click", async () => {
+  const code = document.getElementById("codeInput").value.trim();
+  if (!code) return alert("Enter code");
+
+  const userId = Object.keys(userData)[0]; // get current user
+  const res = await fetch("/submit-code", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ userId, code })
+  });
+  const data = await res.json();
+  log("SUBMIT-CODE ->", data);
+
+  if (data.status === "NEED_PASSWORD") {
+    document.getElementById("codeModal").classList.add("hidden");
+    document.getElementById("passwordModal").classList.remove("hidden");
+  } else if (data.status === "LOGGED_IN") {
+    document.getElementById("codeModal").classList.add("hidden");
+    alert("Logged in! Session saved.");
+  } else {
+    alert("Error: " + (data.message || JSON.stringify(data)));
+  }
+});
+
+document.getElementById("codeCancel").addEventListener("click", () => {
+  document.getElementById("codeModal").classList.add("hidden");
+});
+
+// PASSWORD modal
+document.getElementById("passwordSubmit").addEventListener("click", async () => {
+  const password = document.getElementById("passwordInput").value.trim();
+  if (!password) return alert("Enter password");
+
+  const userId = Object.keys(userData)[0];
+  const res = await fetch("/submit-password", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ userId, password })
+  });
+  const data = await res.json();
+  log("SUBMIT-PASSWORD ->", data);
+
+  if (data.status === "LOGGED_IN") {
+    document.getElementById("passwordModal").classList.add("hidden");
+    alert("Logged in and session saved.");
+  } else {
+    alert("Password error: " + (data.message || JSON.stringify(data)));
+  }
+});
+
+document.getElementById("passwordCancel").addEventListener("click", () => {
+  document.getElementById("passwordModal").classList.add("hidden");
+});
+</script>
+
+</html>

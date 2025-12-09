@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings - Multi-AI Bot</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/socket.io/socket.io.js"></script>
+  <style>
+    body { font-family: "Inter", sans-serif; }
+  </style>
+</head>
+
+<body class="bg-gray-100 flex">
+    <%- include('partials/aside') %>
+    <main class="flex-1 w-full mb-10 flex-col">
+        <%- include('partials/header') %>
+
+    <div class="p-8">
+    <h2 class="text-3xl font-bold text-gray-800 mb-6">Bot Settings</h2>
+
+    <!-- Personality Settings Card -->
+    <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+      <h3 class="text-xl font-semibold text-gray-700 mb-3">AI Personality</h3>
+      <p class="text-gray-500 text-sm mb-4">Define how your bot should talk to users.</p>
+
+      <textarea id="personality"
+        class="w-full h-40 p-3 border rounded-lg focus:border-blue-500 focus:outline-none"
+        placeholder="Example: You are a friendly assistant that replies calmly and politely..."></textarea>
+    </div>
+
+    <!-- Controls -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+
+      <!-- Auto Reply -->
+      <div class="bg-white rounded-lg shadow-md p-6">
+        <h3 class="text-lg font-semibold text-gray-700 mb-2">Auto Reply</h3>
+        <label class="inline-flex items-center cursor-pointer mt-2">
+          <input id="autoReply" type="checkbox" class="sr-only peer">
+          <div class="w-11 h-6 bg-gray-300 rounded-full peer peer-checked:bg-blue-600 peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[3px] after:left-[3px] after:bg-white after:h-5 after:w-5 after:rounded-full after:transition-all"></div>
+          <span class="ml-3 text-gray-700">Enable auto reply</span>
+        </label>
+      </div>
+
+      <!-- Response Delay -->
+      <div class="bg-white rounded-lg shadow-md p-6">
+        <h3 class="text-lg font-semibold text-gray-700 mb-2">Message Delay</h3>
+        <p class="text-sm text-gray-500 mb-2">How long before your bot replies (seconds)</p>
+        <input id="delay"
+          type="number"
+          value="1"
+          min="0"
+          class="w-24 border px-3 py-2 rounded-lg focus:border-blue-500">
+      </div>
+
+    </div>
+
+    <!-- Platforms -->
+    <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+      <h3 class="text-lg font-semibold text-gray-700 mb-3">Platforms</h3>
+
+      <div class="flex items-center space-x-4">
+        <label class="inline-flex items-center">
+          <input id="waEnabled" type="checkbox" class="mr-2">
+          <span>Enable WhatsApp Bot</span>
+        </label>
+
+        <label class="inline-flex items-center">
+          <input id="tgEnabled" type="checkbox" class="mr-2">
+          <span>Enable Telegram Bot</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Save Button -->
+    <button onclick="saveSettings()"
+      class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg shadow-lg text-lg font-semibold">
+      Save Settings
+    </button>
+
+    <p id="saveStatus" class="text-sm mt-4 text-gray-600"></p>
+    </div>
+  </main>
+
+  <script>
+    const socket = io();
+
+    // Save settings to server
+    function saveSettings() {
+      const settings = {
+        personality: document.getElementById("personality").value,
+        autoReply: document.getElementById("autoReply").checked,
+        delay: document.getElementById("delay").value,
+        waEnabled: document.getElementById("waEnabled").checked,
+        tgEnabled: document.getElementById("tgEnabled").checked
+      };
+
+      socket.emit("save-settings", settings);
+      document.getElementById("saveStatus").textContent = "Saving...";
+    }
+
+    // Confirm saved
+    socket.on("settings-saved", () => {
+      document.getElementById("saveStatus").textContent = "Settings saved successfully!";
+    });
+  </script>
+
+</body>
+</html>

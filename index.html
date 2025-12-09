@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>WhatsApp AI Bot</title>
+</head>
+<body>
+  <h1>WhatsApp AI Bot</h1>
+  <p id="status">Connecting...</p>
+  <img id="qr" src="" alt="QR code" />
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+    const status = document.getElementById("status");
+    const qrImg = document.getElementById("qr");
+
+    socket.on("status", (msg) => status.textContent = msg);
+    socket.on("qr", (img) => qrImg.src = img);
+  </script>
+</body>
+</html>

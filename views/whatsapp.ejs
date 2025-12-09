@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>WhatsApp Bot</title>
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    body {
+      box-sizing: border-box;
+      font-family: "Inter", sans-serif;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1000px;
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(12px);
+      border-radius: 18px;
+      padding: 30px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    }
+
+    @media (max-width: 900px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* LEFT SIDE */
+    .left {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    h1 {
+      margin-bottom: 10px;
+      font-size: 28px;
+    }
+
+    #status {
+      margin: 12px 0 20px;
+      font-weight: bold;
+      font-size: 16px;
+      color: #00ffb3;
+    }
+
+    #qr {
+      background: #fff;
+      padding: 16px;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+
+    #qr img {
+      width: 240px;
+      height: 240px;
+      display: block;
+    }
+
+    /* RIGHT SIDE */
+    .right {
+      background: linear-gradient(135deg, #00b09b, #96c93d);
+      border-radius: 16px;
+      padding: 25px;
+      color: #063a2a;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .right h2 {
+      margin-bottom: 15px;
+      font-size: 22px;
+      color: #063a2a;
+    }
+
+    .steps {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .steps li {
+      display: flex;
+      align-items: flex-start;
+      margin-bottom: 15px;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .steps span {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      background: #063a2a;
+      color: #fff;
+      border-radius: 50%;
+      font-weight: bold;
+      margin-right: 12px;
+      flex-shrink: 0;
+    }
+
+    .note {
+      margin-top: 18px;
+      font-size: 13px;
+      background: rgba(0,0,0,0.1);
+      padding: 12px;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body class="flex bg-gray-100">
+<%- include('partials/aside') %>
+<div class="w-full flex-1">
+    <%- include('partials/header') %>
+ <div class="flex justify-between items-center px-10">
+   <div class="left">
+     <h1>WhatsApp Bot</h1>
+     <div id="status">Connecting...</div>
+     <div id="qr"></div>
+   </div>
+
+   <!-- RIGHT: INSTRUCTIONS -->
+   <div class="right">
+     <h2>How to Connect</h2>
+     <ul class="steps">
+       <li>
+         <span>1</span>
+         Open WhatsApp on your phone.
+       </li>
+       <li>
+         <span>2</span>
+         Tap the three dots (⋮) → Select <b>Linked Devices</b>.
+       </li>
+       <li>
+         <span>3</span>
+         Tap <b>Link a Device</b>.
+       </li>
+       <li>
+         <span>4</span>
+         Scan the QR code shown on the left.
+       </li>
+       <li>
+         <span>5</span>
+         Wait for the status to change to <b>CONNECTED</b>.
+       </li>
+     </ul>
+
+     <div class="note">
+       ⚠️ Keep this page open while connecting. If the QR expires, refresh to generate a new one.
+     </div>
+   </div>
+ </div>
+  </div>
+
+  <script>
+    const USER_ID = "<%= user.id %>";
+
+    const socket = io("/", {
+      auth: { userId: USER_ID }
+    });
+
+    const statusDiv = document.getElementById("status");
+    const qrDiv = document.getElementById("qr");
+
+    socket.on("connect", () => {
+      console.log("Connected to server via Socket.IO");
+      statusDiv.innerText = "Connected to server...";
+    });
+
+    socket.on("status", (status) => {
+      console.log("Status:", status);
+      statusDiv.innerText = status;
+      if (status === "CONNECTED") {
+        qrDiv.innerHTML = "<b>✅ WhatsApp Connected Successfully</b>";
+      }
+    });
+
+    socket.on("qr", (qrDataUrl) => {
+      qrDiv.innerHTML = `<img src="${qrDataUrl}" alt="Scan QR code">`;
+    });
+  </script>
+
+</body>
+</html>

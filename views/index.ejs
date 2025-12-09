@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mighty AI – Smart WhatsApp & Telegram Automation</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+  </style>
+</head>
+
+<body class="bg-gray-50 text-gray-800">
+
+  <!-- NAVBAR -->
+  <%- include('partials/navbar') %>
+  <!-- HERO SECTION -->
+  <section class="px-10 py-24 text-center">
+    <h2 class="text-5xl font-extrabold text-gray-800 leading-tight">
+      Automate. Respond. Connect.<br>
+      <span class="text-amber-600">Your AI That Never Sleeps.</span>
+    </h2>
+
+    <p class="mt-6 text-lg text-gray-600 max-w-2xl mx-auto">
+      Mighty AI helps you manage your WhatsApp & Telegram conversations with human-like intelligence.
+      Whether you're busy, offline, or managing a business — your AI assistant keeps the conversation going.
+    </p>
+
+    <a href="/register"
+       class="mt-8 inline-block bg-amber-600 hover:bg-amber-700 text-white font-semibold px-6 py-3 rounded-xl shadow-md transition">
+      Get Started Free
+    </a>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="px-10 py-20 bg-white">
+    <h3 class="text-3xl font-bold text-center mb-12">Why Choose Mighty AI?</h3>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-10 max-w-6xl mx-auto">
+
+      <!-- Feature 1 -->
+      <div class="bg-gray-50 p-8 rounded-2xl shadow hover:shadow-lg transition">
+        <h4 class="text-xl font-bold text-gray-700 mb-3">🤖 Human-like Replies</h4>
+        <p class="text-gray-600">
+          Your AI reads messages and responds naturally — just like a real human.
+        </p>
+      </div>
+
+      <!-- Feature 2 -->
+      <div class="bg-gray-50 p-8 rounded-2xl shadow hover:shadow-lg transition">
+        <h4 class="text-xl font-bold text-gray-700 mb-3">⚡ Fast Setup</h4>
+        <p class="text-gray-600">
+          Just scan a QR code for WhatsApp or plug your Telegram bot token. You're done in seconds.
+        </p>
+      </div>
+
+      <!-- Feature 3 -->
+      <div class="bg-gray-50 p-8 rounded-2xl shadow hover:shadow-lg transition">
+        <h4 class="text-xl font-bold text-gray-700 mb-3">📱 Works on All Devices</h4>
+        <p class="text-gray-600">
+          Manage your bots from your dashboard on any device — web, mobile, or tablet.
+        </p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- CTA BLOCK -->
+  <section class="px-10 py-20 text-center">
+    <h3 class="text-3xl font-bold mb-4">Ready to automate your chats?</h3>
+
+    <p class="text-gray-600 max-w-xl mx-auto mb-8">
+      Join thousands using Mighty AI to automate customer support, personal chats, and business conversations.
+    </p>
+
+    <a href="/register"
+       class="bg-amber-600 hover:bg-amber-700 text-white font-semibold px-8 py-4 rounded-xl shadow transition">
+      Create Your Account
+    </a>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="text-center py-6 text-gray-500">
+    © <%= new Date().getFullYear() %> Mighty AI — Building smart conversations.
+  </footer>
+
+</body>
+</html>
