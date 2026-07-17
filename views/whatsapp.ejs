@@ -1,192 +1,310 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <title>WhatsApp Bot</title>
-  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WhatsApp — Echo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css">
   <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
-      box-sizing: border-box;
-      font-family: "Inter", sans-serif;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: #02020a;
+      color: #fff;
+      display: flex;
+      min-height: 100vh;
+    }
+    ::selection { background: rgba(139,92,246,0.3); }
+
+    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .content { flex: 1; padding: 1.5rem; }
+
+    .page-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+    .page-sub {
+      font-size: 0.85rem;
+      color: rgba(255,255,255,0.45);
+      margin-bottom: 1.5rem;
     }
 
-    .container {
-      width: 100%;
-      max-width: 1000px;
-      background: rgba(255,255,255,0.08);
-      backdrop-filter: blur(12px);
-      border-radius: 18px;
-      padding: 30px;
+    .wa-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 30px;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+      gap: 1rem;
     }
 
-    @media (max-width: 900px) {
-      .container {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    /* LEFT SIDE */
-    .left {
+    /* ─── QR PANEL ─── */
+    .qr-panel {
+      background: rgba(255,255,255,0.015);
+      border: 1px solid rgba(255,255,255,0.04);
+      border-radius: 20px;
+      padding: 2.5rem 2rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      text-align: center;
+      min-height: 380px;
+    }
+    .qr-panel::before {
+      content: '';
+      position: absolute; inset: 0;
+      border-radius: 20px;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.05), transparent);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
     }
 
-    h1 {
-      margin-bottom: 10px;
-      font-size: 28px;
-    }
-
-    #status {
-      margin: 12px 0 20px;
-      font-weight: bold;
-      font-size: 16px;
-      color: #00ffb3;
-    }
-
-    #qr {
-      background: #fff;
-      padding: 16px;
-      border-radius: 12px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
-    }
-
-    #qr img {
-      width: 240px;
-      height: 240px;
-      display: block;
-    }
-
-    /* RIGHT SIDE */
-    .right {
-      background: linear-gradient(135deg, #00b09b, #96c93d);
-      border-radius: 16px;
-      padding: 25px;
-      color: #063a2a;
+    #qrState {
       display: flex;
       flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+      width: 100%;
+    }
+    #qrState .state-icon {
+      width: 64px; height: 64px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
       justify-content: center;
+      font-size: 1.6rem;
+    }
+    #qrState .state-text {
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+    #qrState .state-sub {
+      font-size: 0.8rem;
+      color: rgba(255,255,255,0.35);
+      margin-top: -0.5rem;
     }
 
-    .right h2 {
-      margin-bottom: 15px;
-      font-size: 22px;
-      color: #063a2a;
+    /* State: connecting */
+    #qrState.connecting .state-icon {
+      background: rgba(251,191,36,0.08);
+      border: 1px solid rgba(251,191,36,0.1);
+      color: #fbbf24;
+      animation: pulse 1.5s ease-in-out infinite;
     }
+    #qrState.connecting .state-text { color: #fbbf24; }
 
-    .steps {
-      list-style: none;
-      padding: 0;
-      margin: 0;
+    /* State: qr-ready */
+    #qrState.qr-ready .state-icon { display: none; }
+    #qrState.qr-ready .state-text { display: none; }
+    #qrState.qr-ready .state-sub { display: none; }
+
+    /* State: connected */
+    #qrState.connected .state-icon {
+      background: rgba(34,197,94,0.08);
+      border: 1px solid rgba(34,197,94,0.1);
+      color: #4ade80;
     }
+    #qrState.connected .state-text { color: #4ade80; }
 
-    .steps li {
+    /* State: error */
+    #qrState.error .state-icon {
+      background: rgba(239,68,68,0.08);
+      border: 1px solid rgba(239,68,68,0.1);
+      color: #f87171;
+    }
+    #qrState.error .state-text { color: #f87171; }
+
+    #qrImage {
+      background: #fff;
+      padding: 12px;
+      border-radius: 12px;
+      display: none;
+      box-shadow: 0 0 40px rgba(0,0,0,0.3);
+    }
+    #qrImage img { width: 220px; height: 220px; display: block; }
+
+    /* ─── INSTRUCTIONS ─── */
+    .instructions-panel {
+      background: rgba(255,255,255,0.015);
+      border: 1px solid rgba(255,255,255,0.04);
+      border-radius: 20px;
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .instructions-panel::before {
+      content: '';
+      position: absolute; inset: 0;
+      border-radius: 20px;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.05), transparent);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+    .instructions-panel h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .instructions-panel h3 svg { color: #25d366; }
+
+    .step-list { list-style: none; padding: 0; margin: 0; }
+    .step-list li {
       display: flex;
       align-items: flex-start;
-      margin-bottom: 15px;
-      font-size: 15px;
+      gap: 0.8rem;
+      padding: 0.6rem 0;
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+      font-size: 0.85rem;
+      color: rgba(255,255,255,0.55);
+      line-height: 1.5;
+    }
+    .step-list li:last-child { border-bottom: none; }
+    .step-list li .num {
+      width: 24px; height: 24px;
+      border-radius: 8px;
+      background: rgba(37,211,102,0.06);
+      border: 1px solid rgba(37,211,102,0.08);
+      color: #25d366;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .step-list li strong { color: rgba(255,255,255,0.75); }
+
+    .tip-box {
+      margin-top: 1.2rem;
+      padding: 0.8rem 1rem;
+      border-radius: 10px;
+      background: rgba(251,191,36,0.04);
+      border: 1px solid rgba(251,191,36,0.06);
+      font-size: 0.8rem;
+      color: rgba(251,191,36,0.6);
       line-height: 1.5;
     }
 
-    .steps span {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 26px;
-      height: 26px;
-      background: #063a2a;
-      color: #fff;
-      border-radius: 50%;
-      font-weight: bold;
-      margin-right: 12px;
-      flex-shrink: 0;
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.7; transform: scale(0.95); }
     }
 
-    .note {
-      margin-top: 18px;
-      font-size: 13px;
-      background: rgba(0,0,0,0.1);
-      padding: 12px;
-      border-radius: 10px;
+    @media (max-width: 768px) {
+      .wa-grid { grid-template-columns: 1fr; }
+      .content { padding: 1rem; }
     }
   </style>
 </head>
-<body class="flex bg-gray-100">
-<%- include('partials/aside') %>
-<div class="w-full flex-1">
+<body>
+
+  <%- include('partials/aside') %>
+  <div class="main">
     <%- include('partials/header') %>
- <div class="flex justify-between items-center px-10">
-   <div class="left">
-     <h1>WhatsApp Bot</h1>
-     <div id="status">Connecting...</div>
-     <div id="qr"></div>
-   </div>
+    <div class="content">
 
-   <!-- RIGHT: INSTRUCTIONS -->
-   <div class="right">
-     <h2>How to Connect</h2>
-     <ul class="steps">
-       <li>
-         <span>1</span>
-         Open WhatsApp on your phone.
-       </li>
-       <li>
-         <span>2</span>
-         Tap the three dots (⋮) → Select <b>Linked Devices</b>.
-       </li>
-       <li>
-         <span>3</span>
-         Tap <b>Link a Device</b>.
-       </li>
-       <li>
-         <span>4</span>
-         Scan the QR code shown on the left.
-       </li>
-       <li>
-         <span>5</span>
-         Wait for the status to change to <b>CONNECTED</b>.
-       </li>
-     </ul>
+      <h1 class="page-title">WhatsApp</h1>
+      <p class="page-sub">Connect your WhatsApp to let Echo reply while you're away.</p>
 
-     <div class="note">
-       ⚠️ Keep this page open while connecting. If the QR expires, refresh to generate a new one.
-     </div>
-   </div>
- </div>
+      <div class="wa-grid">
+        <div class="qr-panel">
+          <div id="qrState" class="connecting">
+            <div class="state-icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+            </div>
+            <div class="state-text">Connecting to server...</div>
+            <div class="state-sub">Establishing secure connection</div>
+            <div id="qrImage"></div>
+          </div>
+        </div>
+
+        <div class="instructions-panel">
+          <h3>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            How to connect
+          </h3>
+          <ul class="step-list">
+            <li>
+              <span class="num">1</span>
+              Open <strong>WhatsApp</strong> on your phone.
+            </li>
+            <li>
+              <span class="num">2</span>
+              Tap the three dots (⋮) → <strong>Linked Devices</strong>.
+            </li>
+            <li>
+              <span class="num">3</span>
+              Tap <strong>Link a Device</strong>.
+            </li>
+            <li>
+              <span class="num">4</span>
+              Scan the QR code shown on the left.
+            </li>
+            <li>
+              <span class="num">5</span>
+              Wait for status to change to <strong>CONNECTED</strong>.
+            </li>
+          </ul>
+          <div class="tip-box">
+            ⚠️ Keep this page open while connecting. QR refreshes automatically if it expires.
+          </div>
+        </div>
+      </div>
+
+    </div>
   </div>
 
+  <script src="/socket.io/socket.io.js"></script>
   <script>
     const USER_ID = "<%= user.id %>";
+    const socket = io("/", { auth: { userId: USER_ID } });
 
-    const socket = io("/", {
-      auth: { userId: USER_ID }
-    });
+    const stateEl = document.getElementById("qrState");
+    const qrImg = document.getElementById("qrImage");
 
-    const statusDiv = document.getElementById("status");
-    const qrDiv = document.getElementById("qr");
+    function setState(state, text, sub) {
+      stateEl.className = state;
+      stateEl.querySelector(".state-text").textContent = text;
+      const subEl = stateEl.querySelector(".state-sub");
+      if (sub) subEl.textContent = sub;
+      if (state === "qr-ready") {
+        qrImg.style.display = "inline-block";
+      } else {
+        qrImg.style.display = "none";
+      }
+    }
 
     socket.on("connect", () => {
-      console.log("Connected to server via Socket.IO");
-      statusDiv.innerText = "Connected to server...";
+      setState("connecting", "Waiting for QR code...", "Server connected, generating code");
     });
 
     socket.on("status", (status) => {
-      console.log("Status:", status);
-      statusDiv.innerText = status;
       if (status === "CONNECTED") {
-        qrDiv.innerHTML = "<b>✅ WhatsApp Connected Successfully</b>";
+        setState("connected", "✅ WhatsApp Connected", "Echo is now replying to your messages");
+        qrImg.innerHTML = "";
+      } else if (status === "connecting" || status === "Connecting...") {
+        setState("connecting", "Connecting...", "Please wait");
+      } else {
+        setState("error", status, "Something went wrong");
       }
     });
 
     socket.on("qr", (qrDataUrl) => {
-      qrDiv.innerHTML = `<img src="${qrDataUrl}" alt="Scan QR code">`;
+      setState("qr-ready", "", "");
+      qrImg.innerHTML = `<img src="${qrDataUrl}" alt="Scan QR code" />`;
     });
   </script>
 

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Analytics — Echo Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin:0;padding:0;box-sizing:border-box; }
+    body { font-family:'Plus Jakarta Sans',system-ui,sans-serif; background:#02020a; color:#fff; min-height:100vh; }
+    header { display:flex; justify-content:space-between; align-items:center; padding:16px 6%; background:rgba(10,10,20,0.6); backdrop-filter:blur(12px); border-bottom:1px solid rgba(255,255,255,0.03); }
+    header h1 { font-size:1.2rem; }
+    header h1 span { background:linear-gradient(135deg,#06b6d4,#8b5cf6); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    header nav a { padding:8px 14px; border-radius:10px; font-size:0.85rem; font-weight:600; text-decoration:none; color:rgba(255,255,255,0.5); transition:0.2s; }
+    header nav a:hover { color:#fff; background:rgba(255,255,255,0.03); }
+    main { padding:2rem 6%; max-width:1000px; margin:0 auto; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:16px; margin-bottom:2rem; }
+    .stat { background:rgba(255,255,255,0.015); border:1px solid rgba(255,255,255,0.04); border-radius:16px; padding:1.2rem; }
+    .stat .num { font-size:1.8rem;font-weight:800;background:linear-gradient(135deg,#06b6d4,#8b5cf6);-webkit-background-clip:text;-webkit-text-fill-color:transparent; }
+    .stat .lbl { font-size:0.75rem;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;color:rgba(255,255,255,0.3);margin-top:0.2rem; }
+    .card { background:rgba(255,255,255,0.015); border:1px solid rgba(255,255,255,0.04); border-radius:20px; padding:1.5rem; margin-bottom:1.5rem; }
+    .card h2 { font-size:1rem; font-weight:700; margin-bottom:1rem; }
+    table { width:100%; border-collapse:collapse; }
+    th { text-align:left; padding:8px 12px; font-size:0.7rem; font-weight:600; text-transform:uppercase; letter-spacing:1px; color:rgba(255,255,255,0.2); border-bottom:1px solid rgba(255,255,255,0.04); }
+    td { padding:8px 12px; font-size:0.85rem; color:rgba(255,255,255,0.5); border-bottom:1px solid rgba(255,255,255,0.02); }
+    .bar-bg { height:8px;background:rgba(255,255,255,0.03);border-radius:4px;overflow:hidden; }
+    .bar-fill { height:100%;background:linear-gradient(135deg,#06b6d4,#8b5cf6);border-radius:4px;transition:0.3s; }
+    .platform-tag { padding:2px 10px;border-radius:4px;font-size:0.7rem;font-weight:600; }
+    .platform-tag.wa { background:rgba(37,211,102,0.1);color:#25d366; }
+    .platform-tag.tg { background:rgba(0,136,204,0.1);color:#0088cc; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Echo <span>Analytics</span></h1>
+    <nav><a href="/admin/dashboard">Dashboard</a><a href="/admin/logout">Logout</a></nav>
+  </header>
+  <main>
+    <div class="grid">
+      <div class="stat"><div class="num"><%= stats.totalUsers %></div><div class="lbl">Users</div></div>
+      <div class="stat"><div class="num"><%= stats.totalMessages %></div><div class="lbl">Total Messages</div></div>
+    </div>
+
+    <div class="card">
+      <h2>Messages per Day (last 30)</h2>
+      <% if (messagesByDay.length === 0) { %><p style="color:rgba(255,255,255,0.2);font-size:0.85rem;">No data yet.</p><% } else { %>
+        <% const maxDay = Math.max(...messagesByDay.map(m => m.count), 1); %>
+        <% messagesByDay.forEach(d => { %>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+            <span style="width:80px;font-size:0.75rem;color:rgba(255,255,255,0.3);flex-shrink:0;"><%= d._id %></span>
+            <div class="bar-bg" style="flex:1;"><div class="bar-fill" style="width:<%= (d.count/maxDay*100) %>%"></div></div>
+            <span style="font-size:0.75rem;color:rgba(255,255,255,0.4);width:30px;text-align:right;"><%= d.count %></span>
+          </div>
+        <% }) %>
+      <% } %>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;">
+      <div class="card">
+        <h2>By Platform</h2>
+        <% platforms.forEach(p => { %>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;">
+            <span class="platform-tag <%= p._id %>"><%= p._id %></span>
+            <span style="font-size:0.85rem;color:rgba(255,255,255,0.5);"><%= p.count %></span>
+          </div>
+        <% }) %>
+      </div>
+      <div class="card">
+        <h2>Busy Hours</h2>
+        <% const maxHour = Math.max(...busyHours.map(h => h.count), 1); %>
+        <% busyHours.forEach(h => { %>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+            <span style="width:30px;font-size:0.7rem;color:rgba(255,255,255,0.3);"><%= h._id %>:00</span>
+            <div class="bar-bg" style="flex:1;"><div class="bar-fill" style="width:<%= (h.count/maxHour*100) %>%"></div></div>
+            <span style="font-size:0.7rem;color:rgba(255,255,255,0.4);width:20px;text-align:right;"><%= h.count %></span>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Top Contact Conversations</h2>
+      <% if (topContacts.length === 0) { %><p style="color:rgba(255,255,255,0.2);font-size:0.85rem;">No data yet.</p><% } else { %>
+      <table><thead><tr><th>User</th><th>Contact</th><th>Messages</th></tr></thead><tbody>
+        <% topContacts.forEach(t => { %>
+          <tr><td><%= t._id.userId.toString().substring(0,12) %>…</td><td><%= t._id.from %></td><td><%= t.count %></td></tr>
+        <% }) %>
+      </tbody></table>
+      <% } %>
+    </div>
+  </main>
+</body>
+</html>

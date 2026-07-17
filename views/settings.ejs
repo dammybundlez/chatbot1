@@ -1,109 +1,268 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Settings - Multi-AI Bot</title>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings — Echo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css">
-  <script src="/socket.io/socket.io.js"></script>
   <style>
-    body { font-family: "Inter", sans-serif; }
+    * { margin:0;padding:0;box-sizing:border-box; }
+    body { font-family:'Plus Jakarta Sans',system-ui,sans-serif; background:#02020a; color:#fff; display:flex; min-height:100vh; }
+    ::selection { background:rgba(139,92,246,0.3); }
+    .main { flex:1;display:flex;flex-direction:column;min-width:0; }
+    .content { flex:1;padding:1.5rem; }
+    .page-title { font-size:1.3rem;font-weight:700;margin-bottom:0.25rem; }
+    .page-sub { font-size:0.85rem;color:rgba(255,255,255,0.45);margin-bottom:1.5rem; }
+    .settings-grid { display:grid;grid-template-columns:1fr 1fr;gap:1rem; }
+    .card { background:rgba(255,255,255,0.015);border:1px solid rgba(255,255,255,0.04);border-radius:20px;padding:1.8rem;position:relative;overflow:hidden; }
+    .card::before { content:'';position:absolute;inset:0;border-radius:20px;padding:1px;background:linear-gradient(135deg,rgba(255,255,255,0.05),transparent);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none; }
+    .card.full { grid-column:1/-1; }
+    .card h3 { font-size:1rem;font-weight:700;margin-bottom:0.3rem; }
+    .card .card-sub { font-size:0.8rem;color:rgba(255,255,255,0.4);margin-bottom:1.2rem; }
+    .card textarea { width:100%;height:120px;padding:0.8rem;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:10px;color:#fff;font-size:0.85rem;font-family:inherit;outline:none;resize:vertical;transition:0.3s; }
+    .card textarea::placeholder { color:rgba(255,255,255,0.1); }
+    .card textarea:focus { border-color:rgba(139,92,246,0.3);box-shadow:0 0 0 3px rgba(139,92,246,0.06); }
+    .card select { width:100%;padding:0.6rem 0.9rem;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:10px;color:#fff;font-size:0.85rem;font-family:inherit;outline:none; }
+    .card select:focus { border-color:rgba(139,92,246,0.3); }
+    .card select option { background:#0e0e1a; }
+    .toggle-row { display:flex;align-items:center;justify-content:space-between;padding:0.7rem 0; }
+    .toggle-row:not(:last-child) { border-bottom:1px solid rgba(255,255,255,0.03); }
+    .toggle-row .toggle-label { font-size:0.85rem;font-weight:500;color:rgba(255,255,255,0.7); }
+    .toggle-row .toggle-label small { display:block;font-size:0.75rem;font-weight:400;color:rgba(255,255,255,0.35);margin-top:0.15rem; }
+    .switch { position:relative;width:40px;height:22px;flex-shrink:0; }
+    .switch input { opacity:0;width:0;height:0; }
+    .switch .slider { position:absolute;inset:0;background:rgba(255,255,255,0.06);border-radius:22px;transition:0.3s;cursor:pointer; }
+    .switch .slider::before { content:'';position:absolute;width:16px;height:16px;left:3px;bottom:3px;background:rgba(255,255,255,0.15);border-radius:50%;transition:0.3s; }
+    .switch input:checked+.slider { background:linear-gradient(135deg,#06b6d4,#8b5cf6); }
+    .switch input:checked+.slider::before { transform:translateX(18px);background:#fff; }
+    .delay-input { display:flex;align-items:center;gap:0.5rem; }
+    .delay-input input { width:70px;padding:0.4rem 0.6rem;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:8px;color:#fff;font-size:0.85rem;font-family:inherit;outline:none;text-align:center; }
+    .delay-input input:focus { border-color:rgba(139,92,246,0.3); }
+    .delay-input span { font-size:0.8rem;color:rgba(255,255,255,0.4); }
+    .btn-save { padding:0.65rem 2.5rem;border:none;border-radius:10px;font-size:0.85rem;font-weight:600;font-family:inherit;cursor:pointer;transition:0.3s;background:linear-gradient(135deg,#06b6d4,#8b5cf6);color:#fff; }
+    .btn-save:hover { box-shadow:0 0 30px rgba(139,92,246,0.15); }
+    .btn-sm { padding:0.4rem 1rem;border:none;border-radius:8px;font-size:0.8rem;font-weight:600;font-family:inherit;cursor:pointer; }
+    .save-row { display:flex;align-items:center;gap:1rem;margin-top:1rem; }
+    .save-status { font-size:0.8rem;color:rgba(255,255,255,0.4); }
+    .webhook-row { display:flex;gap:8px; }
+    .webhook-row input { flex:1;padding:0.5rem 0.8rem;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:8px;color:#fff;font-size:0.85rem;font-family:inherit;outline:none; }
+    .webhook-row input:focus { border-color:rgba(139,92,246,0.3); }
+    @media (max-width:768px) { .settings-grid { grid-template-columns:1fr; } .content { padding:1rem; } }
   </style>
 </head>
+<body>
+  <%- include('partials/aside') %>
+  <div class="main">
+    <%- include('partials/header') %>
+    <div class="content">
+      <h1 class="page-title">Settings</h1>
+      <p class="page-sub">Configure how your Echo bot behaves.</p>
+      <div class="settings-grid">
+        <div class="card full">
+          <h3>AI Personality</h3>
+          <p class="card-sub">Define how your bot should talk to people.</p>
+          <textarea id="personality" placeholder="Example: You are a friendly assistant..."></textarea>
+        </div>
 
-<body class="bg-gray-100 flex">
-    <%- include('partials/aside') %>
-    <main class="flex-1 w-full mb-10 flex-col">
-        <%- include('partials/header') %>
+        <div class="card">
+          <h3>AI Model</h3>
+          <p class="card-sub">Which Groq model to use for replies.</p>
+          <select id="model">
+            <option value="llama-3.3-70b-versatile">Llama 3.3 70B (default)</option>
+            <option value="mixtral-8x7b-32768">Mixtral 8x7B</option>
+            <option value="gemma2-9b-it">Gemma 2 9B</option>
+            <option value="llama-3.2-90b-vision-preview">Llama 3.2 90B Vision</option>
+          </select>
+        </div>
 
-    <div class="p-8">
-    <h2 class="text-3xl font-bold text-gray-800 mb-6">Bot Settings</h2>
+        <div class="card">
+          <h3>Language</h3>
+          <p class="card-sub">AI will respond in this language.</p>
+          <select id="language">
+            <option value="en">English</option>
+            <option value="es">Spanish</option>
+            <option value="fr">French</option>
+            <option value="de">German</option>
+            <option value="pt">Portuguese</option>
+            <option value="hi">Hindi</option>
+            <option value="ar">Arabic</option>
+            <option value="ja">Japanese</option>
+            <option value="zh">Chinese</option>
+          </select>
+        </div>
 
-    <!-- Personality Settings Card -->
-    <div class="bg-white rounded-lg shadow-md p-6 mb-6">
-      <h3 class="text-xl font-semibold text-gray-700 mb-3">AI Personality</h3>
-      <p class="text-gray-500 text-sm mb-4">Define how your bot should talk to users.</p>
+        <div class="card">
+          <h3>Auto Reply</h3>
+          <p class="card-sub">Toggle automatic responses when you're away.</p>
+          <div class="toggle-row">
+            <div class="toggle-label">Enable auto-reply</div>
+            <label class="switch"><input id="autoReply" type="checkbox"><span class="slider"></span></label>
+          </div>
+        </div>
 
-      <textarea id="personality"
-        class="w-full h-40 p-3 border rounded-lg focus:border-blue-500 focus:outline-none"
-        placeholder="Example: You are a friendly assistant that replies calmly and politely..."></textarea>
-    </div>
+        <div class="card">
+          <h3>Response Delay</h3>
+          <p class="card-sub">Wait time before replying.</p>
+          <div class="delay-input"><input id="delay" type="number" value="1" min="0"><span>seconds</span></div>
+        </div>
 
-    <!-- Controls -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+        <div class="card">
+          <h3>Cooldown</h3>
+          <p class="card-sub">Minimum gap between replies to same person.</p>
+          <div class="delay-input"><input id="cooldown" type="number" value="1" min="0"><span>seconds</span></div>
+        </div>
 
-      <!-- Auto Reply -->
-      <div class="bg-white rounded-lg shadow-md p-6">
-        <h3 class="text-lg font-semibold text-gray-700 mb-2">Auto Reply</h3>
-        <label class="inline-flex items-center cursor-pointer mt-2">
-          <input id="autoReply" type="checkbox" class="sr-only peer">
-          <div class="w-11 h-6 bg-gray-300 rounded-full peer peer-checked:bg-blue-600 peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[3px] after:left-[3px] after:bg-white after:h-5 after:w-5 after:rounded-full after:transition-all"></div>
-          <span class="ml-3 text-gray-700">Enable auto reply</span>
-        </label>
+        <div class="card">
+          <h3>WhatsApp</h3>
+          <p class="card-sub">Toggle the WhatsApp bot on or off.</p>
+          <div class="toggle-row"><div class="toggle-label">Enable WhatsApp bot</div><label class="switch"><input id="waEnabled" type="checkbox"><span class="slider"></span></label></div>
+        </div>
+
+        <div class="card">
+          <h3>Telegram</h3>
+          <p class="card-sub">Toggle the Telegram bot on or off.</p>
+          <div class="toggle-row"><div class="toggle-label">Enable Telegram bot</div><label class="switch"><input id="tgEnabled" type="checkbox"><span class="slider"></span></label></div>
+        </div>
+
+        <div class="card full">
+          <h3>Webhook</h3>
+          <p class="card-sub">Receive incoming messages via webhook POST.</p>
+          <div class="toggle-row"><div class="toggle-label">Enable webhook</div><label class="switch"><input id="webhookEnabled" type="checkbox"><span class="slider"></span></label></div>
+          <div class="webhook-row" style="margin-top:10px;">
+            <input id="webhookUrl" type="url" placeholder="https://your-server.com/webhook">
+            <button class="btn-sm" style="background:linear-gradient(135deg,#06b6d4,#8b5cf6);color:#fff;" onclick="saveWebhook()">Save</button>
+          </div>
+          <span id="webhookStatus" style="font-size:0.8rem;color:rgba(255,255,255,0.4);margin-top:0.3rem;display:inline-block;"></span>
+        </div>
+
+        <div class="card full">
+          <h3>Two-Factor Auth</h3>
+          <p class="card-sub">Add an extra layer of security to your account.</p>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <button class="btn-sm" style="background:linear-gradient(135deg,#06b6d4,#8b5cf6);color:#fff;" onclick="setup2FA()">Setup 2FA</button>
+            <div style="display:flex;align-items:center;gap:8px;flex:1;">
+              <input id="2faToken" type="text" placeholder="Enter 6-digit code" style="flex:1;padding:0.5rem 0.8rem;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:8px;color:#fff;font-size:0.85rem;font-family:inherit;outline:none;">
+              <button class="btn-sm" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06);color:rgba(255,255,255,0.5);" onclick="verify2FA()">Verify</button>
+            </div>
+          </div>
+          <div id="2faSecret" style="margin-top:0.5rem;font-size:0.8rem;color:rgba(255,255,255,0.3);word-break:break-all;"></div>
+          <span id="2faStatus" style="font-size:0.8rem;margin-top:0.3rem;display:inline-block;"></span>
+        </div>
+
+        <div class="card full">
+          <h3>Change Password</h3>
+          <p class="card-sub">Update your account password.</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.8rem;">
+            <div><label style="display:block;font-size:0.75rem;color:rgba(255,255,255,0.4);margin-bottom:0.3rem;">Current</label><input id="currentPassword" type="password" placeholder="Current" style="width:100%;padding:0.5rem 0.8rem;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:8px;color:#fff;font-size:0.85rem;font-family:inherit;outline:none;"></div>
+            <div><label style="display:block;font-size:0.75rem;color:rgba(255,255,255,0.4);margin-bottom:0.3rem;">New</label><input id="newPassword" type="password" placeholder="New" style="width:100%;padding:0.5rem 0.8rem;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:8px;color:#fff;font-size:0.85rem;font-family:inherit;outline:none;"></div>
+            <div><label style="display:block;font-size:0.75rem;color:rgba(255,255,255,0.4);margin-bottom:0.3rem;">Confirm</label><div style="display:flex;gap:0.5rem;"><input id="confirmPassword" type="password" placeholder="Confirm" style="flex:1;padding:0.5rem 0.8rem;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:8px;color:#fff;font-size:0.85rem;font-family:inherit;outline:none;"><button onclick="changePassword()" style="padding:0.5rem 1.2rem;background:linear-gradient(135deg,#06b6d4,#8b5cf6);border:none;border-radius:8px;color:#fff;font-size:0.8rem;font-weight:600;cursor:pointer;font-family:inherit;">Update</button></div></div>
+          </div>
+          <span id="pwdStatus" style="font-size:0.8rem;color:rgba(255,255,255,0.4);margin-top:0.5rem;display:inline-block;"></span>
+        </div>
+
+        <div class="card full">
+          <div class="save-row"><button class="btn-save" onclick="saveSettings()">Save Settings</button><span id="saveStatus" class="save-status"></span></div>
+        </div>
       </div>
-
-      <!-- Response Delay -->
-      <div class="bg-white rounded-lg shadow-md p-6">
-        <h3 class="text-lg font-semibold text-gray-700 mb-2">Message Delay</h3>
-        <p class="text-sm text-gray-500 mb-2">How long before your bot replies (seconds)</p>
-        <input id="delay"
-          type="number"
-          value="1"
-          min="0"
-          class="w-24 border px-3 py-2 rounded-lg focus:border-blue-500">
-      </div>
-
     </div>
-
-    <!-- Platforms -->
-    <div class="bg-white rounded-lg shadow-md p-6 mb-6">
-      <h3 class="text-lg font-semibold text-gray-700 mb-3">Platforms</h3>
-
-      <div class="flex items-center space-x-4">
-        <label class="inline-flex items-center">
-          <input id="waEnabled" type="checkbox" class="mr-2">
-          <span>Enable WhatsApp Bot</span>
-        </label>
-
-        <label class="inline-flex items-center">
-          <input id="tgEnabled" type="checkbox" class="mr-2">
-          <span>Enable Telegram Bot</span>
-        </label>
-      </div>
-    </div>
-
-    <!-- Save Button -->
-    <button onclick="saveSettings()"
-      class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg shadow-lg text-lg font-semibold">
-      Save Settings
-    </button>
-
-    <p id="saveStatus" class="text-sm mt-4 text-gray-600"></p>
-    </div>
-  </main>
-
+  </div>
+  <script src="/socket.io/socket.io.js"></script>
   <script>
-    const socket = io();
+    const socket = io("/", { auth: { userId: "<%= user.id %>" } });
 
-    // Save settings to server
+    socket.on("load-settings", (settings) => {
+      if (!settings) return;
+      document.getElementById("personality").value = settings.personality || "";
+      document.getElementById("autoReply").checked = settings.autoReply !== false;
+      document.getElementById("delay").value = settings.delay || 1;
+      document.getElementById("cooldown").value = settings.cooldown || 1;
+      document.getElementById("waEnabled").checked = settings.waEnabled !== false;
+      document.getElementById("tgEnabled").checked = settings.tgEnabled !== false;
+      document.getElementById("model").value = settings.model || "llama-3.3-70b-versatile";
+      document.getElementById("language").value = settings.language || "en";
+    });
+
+    socket.emit("load-settings");
+    loadWebhook();
+
     function saveSettings() {
       const settings = {
         personality: document.getElementById("personality").value,
         autoReply: document.getElementById("autoReply").checked,
-        delay: document.getElementById("delay").value,
+        delay: parseInt(document.getElementById("delay").value) || 1,
+        cooldown: parseInt(document.getElementById("cooldown").value) || 1,
         waEnabled: document.getElementById("waEnabled").checked,
-        tgEnabled: document.getElementById("tgEnabled").checked
+        tgEnabled: document.getElementById("tgEnabled").checked,
+        model: document.getElementById("model").value,
+        language: document.getElementById("language").value
       };
-
       socket.emit("save-settings", settings);
       document.getElementById("saveStatus").textContent = "Saving...";
     }
 
-    // Confirm saved
     socket.on("settings-saved", () => {
-      document.getElementById("saveStatus").textContent = "Settings saved successfully!";
+      document.getElementById("saveStatus").textContent = "\u2705 Settings saved";
+      setTimeout(() => { const el = document.getElementById("saveStatus"); if (el) el.textContent = ""; }, 3000);
     });
-  </script>
 
+    async function changePassword() {
+      const c = document.getElementById("currentPassword").value;
+      const n = document.getElementById("newPassword").value;
+      const cf = document.getElementById("confirmPassword").value;
+      const s = document.getElementById("pwdStatus");
+      if (!c || !n || !cf) { s.textContent = "All fields required"; s.style.color = "#f87171"; return; }
+      try {
+        const r = await fetch("/change-password", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({currentPassword:c, newPassword:n, confirmPassword:cf}) });
+        const d = await r.json();
+        s.textContent = d.message; s.style.color = d.success ? "#4ade80" : "#f87171";
+        if (d.success) { document.getElementById("currentPassword").value = ""; document.getElementById("newPassword").value = ""; document.getElementById("confirmPassword").value = ""; }
+      } catch { s.textContent = "Error"; s.style.color = "#f87171"; }
+    }
+
+    async function setup2FA() {
+      const s = document.getElementById("2faStatus");
+      try {
+        const r = await fetch("/setup-2fa", { method:"POST" });
+        const d = await r.json();
+        document.getElementById("2faSecret").textContent = "Secret: " + d.secret;
+        s.textContent = "Scan in your authenticator app or use the secret above.";
+        s.style.color = "#4ade80";
+      } catch { s.textContent = "Error setting up 2FA"; s.style.color = "#f87171"; }
+    }
+
+    async function verify2FA() {
+      const token = document.getElementById("2faToken").value;
+      const s = document.getElementById("2faStatus");
+      if (!token) { s.textContent = "Enter a code"; s.style.color = "#f87171"; return; }
+      try {
+        const r = await fetch("/verify-2fa", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({token}) });
+        const d = await r.json();
+        s.textContent = d.success ? (d.enabled ? "2FA enabled" : "2FA disabled") : d.message;
+        s.style.color = d.success ? "#4ade80" : "#f87171";
+      } catch { s.textContent = "Error verifying"; s.style.color = "#f87171"; }
+    }
+
+    async function saveWebhook() {
+      const url = document.getElementById("webhookUrl").value;
+      const enabled = document.getElementById("webhookEnabled").checked;
+      const s = document.getElementById("webhookStatus");
+      try {
+        const r = await fetch("/save-webhook", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({url, enabled}) });
+        const d = await r.json();
+        s.textContent = d.success ? "Webhook saved" : "Error";
+        s.style.color = d.success ? "#4ade80" : "#f87171";
+      } catch { s.textContent = "Error saving webhook"; s.style.color = "#f87171"; }
+    }
+
+    async function loadWebhook() {
+      try {
+        const r = await fetch("/load-webhook");
+        const d = await r.json();
+        document.getElementById("webhookUrl").value = d.url || "";
+        document.getElementById("webhookEnabled").checked = d.enabled || false;
+      } catch {}
+    }
+  </script>
 </body>
 </html>

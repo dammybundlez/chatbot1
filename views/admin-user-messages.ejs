@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= user.name %> — Messages — Echo Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin:0;padding:0;box-sizing:border-box; }
+    body { font-family:'Plus Jakarta Sans',system-ui,sans-serif; background:#02020a; color:#fff; min-height:100vh; }
+    header { display:flex; justify-content:space-between; align-items:center; padding:16px 6%; background:rgba(10,10,20,0.6); backdrop-filter:blur(12px); border-bottom:1px solid rgba(255,255,255,0.03); }
+    header h1 { font-size:1.2rem; font-weight:700; }
+    header h1 span { background:linear-gradient(135deg,#06b6d4,#8b5cf6); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    header nav { display:flex; gap:12px; align-items:center; }
+    header nav a { padding:8px 16px; border-radius:10px; font-size:0.85rem; font-weight:600; text-decoration:none; color:rgba(255,255,255,0.6); transition:0.2s; }
+    header nav a:hover { color:#fff; background:rgba(255,255,255,0.03); }
+    header nav a.btn { background:linear-gradient(135deg,#06b6d4,#8b5cf6); color:#fff; }
+    header nav a.btn:hover { box-shadow:0 0 30px rgba(139,92,246,0.2); }
+    main { padding:2rem 6%; max-width:900px; margin:0 auto; }
+    .card { background:rgba(255,255,255,0.015); border:1px solid rgba(255,255,255,0.04); border-radius:20px; padding:2rem; }
+    .card h2 { font-size:1.1rem; font-weight:700; margin-bottom:0.3rem; }
+    .sub { color:rgba(255,255,255,0.3); font-size:0.85rem; margin-bottom:1.5rem; }
+    .empty { text-align:center; padding:3rem; color:rgba(255,255,255,0.15); font-size:0.9rem; }
+    .msg { padding:1rem; border-bottom:1px solid rgba(255,255,255,0.03); }
+    .msg:last-child { border-bottom:none; }
+    .msg .meta { display:flex; gap:12px; align-items:center; margin-bottom:0.4rem; }
+    .msg .meta .platform { font-size:0.7rem; font-weight:600; text-transform:uppercase; padding:2px 8px; border-radius:4px; }
+    .msg .meta .platform.wa { background:rgba(37,211,102,0.1); color:#25d366; }
+    .msg .meta .platform.tg { background:rgba(0,136,204,0.1); color:#0088cc; }
+    .msg .meta .time { font-size:0.75rem; color:rgba(255,255,255,0.25); }
+    .msg .meta .from { font-size:0.8rem; color:rgba(255,255,255,0.4); }
+    .msg .direction { display:flex; gap:12px; }
+    .msg .direction .bubble { flex:1; padding:0.6rem 0.9rem; border-radius:10px; font-size:0.85rem; line-height:1.4; }
+    .msg .direction .incoming { background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.04); color:rgba(255,255,255,0.7); }
+    .msg .direction .incoming::before { content:"← "; color:rgba(6,182,212,0.5); font-weight:600; }
+    .msg .direction .reply { background:rgba(139,92,246,0.06); border:1px solid rgba(139,92,246,0.08); color:rgba(255,255,255,0.8); }
+    .msg .direction .reply::before { content:"→ "; color:rgba(139,92,246,0.5); font-weight:600; }
+    .pagination { display:flex; justify-content:center; gap:8px; margin-top:1.5rem; }
+    .pagination a { padding:6px 14px; border-radius:8px; font-size:0.85rem; font-weight:600; text-decoration:none; color:rgba(255,255,255,0.5); border:1px solid rgba(255,255,255,0.06); transition:0.2s; }
+    .pagination a:hover { background:rgba(255,255,255,0.03); color:#fff; }
+    .pagination a.active { background:linear-gradient(135deg,#06b6d4,#8b5cf6); color:#fff; border-color:transparent; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Echo <span>Admin</span></h1>
+    <nav>
+      <a href="/admin/dashboard">Dashboard</a>
+      <a href="/admin/logout" class="btn">Logout</a>
+    </nav>
+  </header>
+  <main>
+    <div class="card">
+      <h2>Messages: <%= user.name %></h2>
+      <p class="sub"><%= total %> total messages — <a href="/admin/users/<%= user._id %>/settings" style="color:rgba(6,182,212,0.6);">View settings</a></p>
+
+      <% if (messages.length === 0) { %>
+        <div class="empty">No messages yet.</div>
+      <% } else { %>
+        <% messages.forEach(msg => { %>
+          <div class="msg">
+            <div class="meta">
+              <span class="platform <%= msg.platform === 'whatsapp' ? 'wa' : 'tg' %>"><%= msg.platform %></span>
+              <span class="from"><%= msg.from %></span>
+              <span class="time"><%= new Date(msg.createdAt).toLocaleString() %></span>
+            </div>
+            <div class="direction">
+              <% if (msg.incoming) { %>
+                <div class="bubble incoming"><%= msg.incoming %></div>
+              <% } %>
+              <% if (msg.reply) { %>
+                <div class="bubble reply"><%= msg.reply %></div>
+              <% } %>
+            </div>
+          </div>
+        <% }) %>
+
+        <% if (pages > 1) { %>
+          <div class="pagination">
+            <% for (let i = 1; i <= pages; i++) { %>
+              <a href="/admin/users/<%= user._id %>/messages?page=<%= i %>" class="<%= i === page ? 'active' : '' %>"><%= i %></a>
+            <% } %>
+          </div>
+        <% } %>
+      <% } %>
+    </div>
+  </main>
+</body>
+</html>

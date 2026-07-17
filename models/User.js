@@ -7,6 +7,18 @@ const UserSchema = new mongoose.Schema({
   registerIP: String,
   blockedIPs: { type: [String], default: [] },
   lastLoginIP: String,
+  twoFactorSecret: String,
+  twoFactorEnabled: { type: Boolean, default: false },
+  language: { type: String, default: "en" },
+  settings: {
+    personality: { type: String, default: "" },
+    autoReply: { type: Boolean, default: true },
+    delay: { type: Number, default: 1 },
+    waEnabled: { type: Boolean, default: true },
+    tgEnabled: { type: Boolean, default: true },
+    model: { type: String, default: "llama-3.3-70b-versatile" },
+    cooldown: { type: Number, default: 1 },
+  },
   createdAt: { type: Date, default: Date.now }
 });
 

@@ -1,43 +1,96 @@
-<header class="flex justify-between items-center bg-white lg:px-8 px-4 py-1 md:py-4">
-        <div class="text-base hidden md:flex md:text-lg font-semibold capitalize text-gray-700">
-            Welcome, <%= user.name %>
-        </div>
-        <div class="flex items-center space-x-2 md:hidden md:hidden">
-        <i data-lucide="bot" class="w-7 h-7 text-amber-600"></i>
-        <h1 class="text-2xl font-extrabold text-amber-600">Mighty AI</h1>
-        </div>
+<style>
+  .dashboard-header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: rgba(10,10,20,0.7);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+  }
+  @media (min-width: 768px) {
+    .dashboard-header { padding: 12px 32px; }
+  }
 
-        <div class="text-gray-500 italic hidden md:flex">
-            Mighty AI – Your Smart Assistant
-        </div>
-        <div class="md:hidden flex items-center justify-between px-4 py-3 bg-white border-b border-gray-100">
-          <!-- Mobile Menu Button -->
-          <button id="mobileMenuBtn" class=" rounded-md hover:bg-gray-100">
-            <i data-lucide="menu" class="w-6 h-6"></i>
-          </button>
-        </div>
+  .dashboard-header .welcome {
+    font-size: 14px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.7);
+  }
+  .dashboard-header .welcome strong {
+    color: rgba(255,255,255,0.95);
+    font-weight: 600;
+  }
+
+  .dashboard-header .online-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 50px;
+    background: rgba(52,211,153,0.08);
+    border: 1px solid rgba(52,211,153,0.1);
+  }
+  .dashboard-header .online-badge .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #4ade80;
+  }
+  .dashboard-header .online-badge span {
+    font-size: 11px;
+    font-weight: 500;
+    color: rgba(52,211,153,0.7);
+  }
+
+  .header-menu-btn {
+    padding: 6px;
+    border-radius: 8px;
+    background: none;
+    border: none;
+    color: rgba(255,255,255,0.5);
+    cursor: pointer;
+    display: block;
+  }
+  @media (min-width: 768px) {
+    .header-menu-btn { display: none; }
+  }
+  .header-menu-btn:hover { background: rgba(255,255,255,0.05); color: #fff; }
+</style>
+
+<header class="dashboard-header">
+  <div style="display:flex;align-items:center;gap:12px;">
+    <button id="mobileMenuBtn" class="header-menu-btn">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+    </button>
+    <span class="welcome">Welcome, <strong><%= user.name %></strong></span>
+  </div>
+  <div>
+    <div class="online-badge">
+      <span class="dot"></span>
+      <span>Online</span>
+    </div>
+  </div>
 </header>
-<script src="https://unpkg.com/lucide@latest"></script>
+
 <script>
-  lucide.createIcons();
+  const sidebar = document.getElementById('sidebar');
+  const menuBtn = document.getElementById('mobileMenuBtn');
+  const overlay = document.getElementById('aside-overlay');
 
-  const sidebar = document.getElementById("sidebar");
-  const menuBtn = document.getElementById("mobileMenuBtn");
-  const overlay = document.getElementById("overlay");
-  const cancel = document.getElementById("cancel");
+  function toggleMenu() {
+    sidebar.classList.toggle('show');
+    if (overlay) overlay.classList.toggle('show');
+  }
 
-  menuBtn.addEventListener("click", () => {
-    sidebar.classList.toggle("-translate-x-full");
-    overlay.classList.toggle("hidden");
-  });
+  function closeMenu() {
+    sidebar.classList.remove('show');
+    if (overlay) overlay.classList.remove('show');
+  }
 
-  overlay.addEventListener("click", () => {
-    sidebar.classList.add("-translate-x-full");
-    overlay.classList.add("hidden");
-  });
-
-  cancel.addEventListener("click", () => {
-    sidebar.classList.add("-translate-x-full");
-    overlay.classList.add("hidden");
-  });
+  menuBtn?.addEventListener('click', toggleMenu);
+  overlay?.addEventListener('click', closeMenu);
 </script>

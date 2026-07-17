@@ -1,5 +1,8 @@
 {
-    "ignore" : [
-        "sessions/*"
+    "ignore": [
+        "sessions/*",
+        "telegram-session-*.txt",
+        ".wwebjs_cache/*",
+        "auth_info/*"
     ]
 }

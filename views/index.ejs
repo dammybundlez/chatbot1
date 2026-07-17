@@ -3,86 +3,867 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mighty AI – Smart WhatsApp & Telegram Automation</title>
+  <title>Echo — AI That Answers for You</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css">
   <style>
-    body { font-family: 'Inter', sans-serif; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: #02020a;
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    ::selection { background: rgba(139,92,246,0.3); }
+
+    #canvas {
+      position: fixed; inset: 0;
+      width: 100vw; height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .ui { position: relative; z-index: 1; }
+
+    /* ─── NAV ─── */
+    nav {
+      position: fixed; inset: 0 0 auto 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.2rem 6%;
+      background: rgba(2,2,10,0.5);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+    }
+    nav .logo {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    nav .logo span { font-weight: 300; color: rgba(255,255,255,0.2); }
+    nav .links { display: flex; gap: 2.5rem; align-items: center; }
+    nav .links a {
+      color: rgba(255,255,255,0.3);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: 0.3s;
+    }
+    nav .links a:hover { color: #fff; }
+    nav .links .pill {
+      background: linear-gradient(135deg, rgba(6,182,212,0.1), rgba(139,92,246,0.1));
+      border: 1px solid rgba(139,92,246,0.15);
+      padding: 0.45rem 1.5rem;
+      border-radius: 50px;
+      color: #fff !important;
+      font-weight: 600;
+      font-size: 0.8rem;
+      transition: 0.3s;
+    }
+    nav .links .pill:hover { background: linear-gradient(135deg, rgba(6,182,212,0.2), rgba(139,92,246,0.2)); border-color: rgba(139,92,246,0.3); }
+
+    /* ─── HERO ─── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 5rem 6% 0;
+    }
+    .hero .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.3rem 1rem;
+      border-radius: 50px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.5);
+      margin-bottom: 1.5rem;
+      width: fit-content;
+      backdrop-filter: blur(8px);
+    }
+    .hero .tag .pulse {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #22c55e;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    .hero .line1 {
+      font-size: clamp(2.8rem, 7vw, 6rem);
+      font-weight: 500;
+      line-height: 1.05;
+      letter-spacing: -2px;
+      color: rgba(255,255,255,0.15);
+    }
+    .hero .line1 .solid { color: #fff; font-weight: 700; }
+    .hero .line2 {
+      font-size: clamp(2.8rem, 7vw, 6rem);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -2px;
+      margin-top: 0.15rem;
+    }
+    .hero .line2 .glow {
+      background: linear-gradient(135deg, #06b6d4 0%, #8b5cf6 50%, #d946ef 100%);
+      background-size: 200% 200%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: grad 5s ease-in-out infinite;
+    }
+    .hero p {
+      font-size: 1.05rem;
+      color: rgba(255,255,255,0.45);
+      max-width: 480px;
+      margin-top: 1.5rem;
+      line-height: 1.8;
+      font-weight: 400;
+    }
+    .hero .actions {
+      display: flex;
+      gap: 0.8rem;
+      margin-top: 2.5rem;
+    }
+    .hero .actions a {
+      padding: 0.75rem 2.2rem;
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: 0.3s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .hero .actions .primary {
+      background: linear-gradient(135deg, #06b6d4, #8b5cf6);
+      color: #fff;
+      box-shadow: 0 0 40px rgba(139,92,246,0.15);
+    }
+    .hero .actions .primary:hover { transform: translateY(-2px); box-shadow: 0 0 60px rgba(139,92,246,0.3); }
+    .hero .actions .ghost {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: rgba(255,255,255,0.55);
+    }
+    .hero .actions .ghost:hover { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.15); color: #fff; }
+
+    .hero .metrics {
+      display: flex;
+      gap: 2.5rem;
+      margin-top: 2.5rem;
+    }
+    .hero .metrics .m {
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.3);
+      letter-spacing: 0.5px;
+    }
+    .hero .metrics .m strong {
+      display: block;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: rgba(255,255,255,0.6);
+      margin-bottom: 0.2rem;
+      letter-spacing: -0.5px;
+    }
+
+    /* ─── SCROLL PROMPT ─── */
+    .scroll-hint {
+      position: absolute;
+      bottom: 2.5rem;
+      left: 6%;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      color: rgba(255,255,255,0.15);
+      font-size: 0.65rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+    .scroll-hint .bar {
+      width: 1px; height: 32px;
+      background: linear-gradient(to bottom, rgba(255,255,255,0.1), transparent);
+    }
+
+    /* ─── SECTIONS ─── */
+    section { padding: 3.5rem 6%; }
+
+    .sec-tag {
+      font-size: 0.7rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.2);
+      margin-bottom: 0.6rem;
+      font-weight: 600;
+    }
+
+    .gap { height: 2rem; }
+
+    /* ─── PROBLEM ─── */
+    .problem { max-width: 680px; }
+    .problem h2 {
+      font-size: clamp(2rem, 4.5vw, 3.2rem);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -1px;
+    }
+    .problem h2 .accent {
+      background: linear-gradient(135deg, #f59e0b, #d946ef);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .problem p {
+      color: rgba(255,255,255,0.4);
+      font-size: 1rem;
+      line-height: 1.9;
+      margin-top: 1rem;
+      font-weight: 400;
+      max-width: 520px;
+    }
+
+    /* ─── PROCESS ─── */
+    .process { text-align: center; }
+    .process h2 {
+      font-size: clamp(2rem, 4vw, 2.8rem);
+      font-weight: 700;
+      letter-spacing: -1px;
+    }
+    .process h2 .fade-txt { color: rgba(255,255,255,0.3); font-weight: 400; }
+    .proc-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      max-width: 1000px;
+      margin: 3rem auto 0;
+    }
+    .proc-card {
+      background: rgba(255,255,255,0.015);
+      border: 1px solid rgba(255,255,255,0.04);
+      border-radius: 24px;
+      padding: 2.8rem 2rem;
+      transition: 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+      overflow: hidden;
+      cursor: default;
+    }
+    .proc-card::before {
+      content: '';
+      position: absolute; inset: 0;
+      border-radius: 24px;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.06), transparent);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+    .proc-card .step {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: #06b6d4;
+      margin-bottom: 1.2rem;
+      display: block;
+    }
+    .proc-card:nth-child(2) .step { color: #8b5cf6; }
+    .proc-card:nth-child(3) .step { color: #d946ef; }
+    .proc-card .ico {
+      width: 48px; height: 48px;
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      margin-bottom: 1.2rem;
+      background: rgba(6,182,212,0.06);
+      border: 1px solid rgba(6,182,212,0.08);
+      color: #06b6d4;
+    }
+    .proc-card:nth-child(2) .ico { background: rgba(139,92,246,0.06); border-color: rgba(139,92,246,0.08); color: #8b5cf6; }
+    .proc-card:nth-child(3) .ico { background: rgba(217,70,239,0.06); border-color: rgba(217,70,239,0.08); color: #d946ef; }
+    .proc-card h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .proc-card p { font-size: 0.85rem; color: rgba(255,255,255,0.4); line-height: 1.7; font-weight: 400; }
+    .proc-card:hover { transform: translateY(-6px); background: rgba(255,255,255,0.025); }
+
+    /* ─── FEATURES ─── */
+    .features { text-align: center; }
+    .features h2 {
+      font-size: clamp(1.8rem, 3.5vw, 2.5rem);
+      font-weight: 700;
+      letter-spacing: -1px;
+    }
+    .features h2 .soft { color: rgba(255,255,255,0.3); font-weight: 400; }
+    .f-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.6rem;
+      max-width: 800px;
+      margin: 2.5rem auto 0;
+      text-align: left;
+    }
+    .f-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.9rem 1.2rem;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.01);
+      border: 1px solid rgba(255,255,255,0.03);
+      transition: 0.3s;
+    }
+    .f-item:hover {
+      background: rgba(255,255,255,0.025);
+      border-color: rgba(255,255,255,0.06);
+      padding-left: 1.5rem;
+    }
+    .f-item svg {
+      width: 16px;
+      height: 16px;
+      color: #06b6d4;
+      flex-shrink: 0;
+    }
+    .f-item:nth-child(2) svg { color: #8b5cf6; }
+    .f-item:nth-child(3) svg { color: #d946ef; }
+    .f-item:nth-child(4) svg { color: #f59e0b; }
+    .f-item .label { font-size: 0.9rem; font-weight: 500; color: rgba(255,255,255,0.55); }
+    .f-item:hover .label { color: rgba(255,255,255,0.85); }
+
+    /* ─── TESTIMONIAL ─── */
+    .testimonial {
+      max-width: 620px;
+      margin: 0 auto;
+      text-align: center;
+      padding: 3rem 2rem;
+      border-radius: 24px;
+      background: rgba(255,255,255,0.01);
+      border: 1px solid rgba(255,255,255,0.03);
+    }
+    .testimonial .stars {
+      font-size: 0.8rem;
+      color: #f59e0b;
+      letter-spacing: 4px;
+      margin-bottom: 1.5rem;
+    }
+    .testimonial blockquote {
+      font-size: 1.15rem;
+      font-weight: 400;
+      line-height: 1.8;
+      color: rgba(255,255,255,0.5);
+      position: relative;
+      font-style: normal;
+    }
+    .testimonial blockquote::before {
+      content: '\201C';
+      position: absolute;
+      top: -1.5rem; left: -0.5rem;
+      font-size: 4rem;
+      color: rgba(255,255,255,0.02);
+      font-weight: 700;
+    }
+    .testimonial cite {
+      display: block;
+      margin-top: 1.5rem;
+      font-size: 0.85rem;
+      font-style: normal;
+      font-weight: 600;
+      color: rgba(255,255,255,0.3);
+    }
+
+    /* ─── CTA ─── */
+    .cta {
+      text-align: center;
+      padding: 5rem 6%;
+    }
+    .cta h2 {
+      font-size: clamp(2.2rem, 5vw, 4.5rem);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -2px;
+    }
+    .cta h2 .grad {
+      background: linear-gradient(135deg, #06b6d4, #8b5cf6, #d946ef);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .cta p {
+      color: rgba(255,255,255,0.4);
+      margin: 1.2rem auto 2.5rem;
+      font-weight: 400;
+      max-width: 380px;
+      font-size: 1rem;
+    }
+    .cta .btn-glow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.85rem 2.5rem;
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      background: linear-gradient(135deg, #06b6d4, #8b5cf6);
+      color: #fff;
+      box-shadow: 0 0 40px rgba(139,92,246,0.15);
+      transition: 0.3s;
+    }
+    .cta .btn-glow:hover { transform: translateY(-3px); box-shadow: 0 0 70px rgba(139,92,246,0.35); }
+
+    /* ─── FOOTER ─── */
+    footer {
+      text-align: center;
+      padding: 2rem 6%;
+      color: rgba(255,255,255,0.15);
+      font-size: 0.75rem;
+      border-top: 1px solid rgba(255,255,255,0.015);
+      font-weight: 400;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.2; }
+    }
+    @keyframes grad {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    @media (max-width: 768px) {
+      nav .links a:not(.pill) { display: none; }
+      .proc-grid { grid-template-columns: 1fr; }
+      .f-list { grid-template-columns: 1fr; }
+      .hero .metrics { flex-wrap: wrap; gap: 1.5rem; }
+    }
   </style>
 </head>
+<body>
 
-<body class="bg-gray-50 text-gray-800">
+  <canvas id="canvas"></canvas>
 
-  <!-- NAVBAR -->
-  <%- include('partials/navbar') %>
-  <!-- HERO SECTION -->
-  <section class="px-10 py-24 text-center">
-    <h2 class="text-5xl font-extrabold text-gray-800 leading-tight">
-      Automate. Respond. Connect.<br>
-      <span class="text-amber-600">Your AI That Never Sleeps.</span>
-    </h2>
-
-    <p class="mt-6 text-lg text-gray-600 max-w-2xl mx-auto">
-      Mighty AI helps you manage your WhatsApp & Telegram conversations with human-like intelligence.
-      Whether you're busy, offline, or managing a business — your AI assistant keeps the conversation going.
-    </p>
-
-    <a href="/register"
-       class="mt-8 inline-block bg-amber-600 hover:bg-amber-700 text-white font-semibold px-6 py-3 rounded-xl shadow-md transition">
-      Get Started Free
-    </a>
-  </section>
-
-  <!-- FEATURES -->
-  <section class="px-10 py-20 bg-white">
-    <h3 class="text-3xl font-bold text-center mb-12">Why Choose Mighty AI?</h3>
-
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-10 max-w-6xl mx-auto">
-
-      <!-- Feature 1 -->
-      <div class="bg-gray-50 p-8 rounded-2xl shadow hover:shadow-lg transition">
-        <h4 class="text-xl font-bold text-gray-700 mb-3">🤖 Human-like Replies</h4>
-        <p class="text-gray-600">
-          Your AI reads messages and responds naturally — just like a real human.
-        </p>
-      </div>
-
-      <!-- Feature 2 -->
-      <div class="bg-gray-50 p-8 rounded-2xl shadow hover:shadow-lg transition">
-        <h4 class="text-xl font-bold text-gray-700 mb-3">⚡ Fast Setup</h4>
-        <p class="text-gray-600">
-          Just scan a QR code for WhatsApp or plug your Telegram bot token. You're done in seconds.
-        </p>
-      </div>
-
-      <!-- Feature 3 -->
-      <div class="bg-gray-50 p-8 rounded-2xl shadow hover:shadow-lg transition">
-        <h4 class="text-xl font-bold text-gray-700 mb-3">📱 Works on All Devices</h4>
-        <p class="text-gray-600">
-          Manage your bots from your dashboard on any device — web, mobile, or tablet.
-        </p>
-      </div>
-
+  <nav>
+    <div class="logo">ECHO <span style="font-weight:300;color:rgba(255,255,255,0.2);">// ai</span></div>
+    <div class="links">
+      <a href="/login">Sign in</a>
+      <a href="/register" class="pill">Get Started</a>
     </div>
-  </section>
+  </nav>
 
-  <!-- CTA BLOCK -->
-  <section class="px-10 py-20 text-center">
-    <h3 class="text-3xl font-bold mb-4">Ready to automate your chats?</h3>
+  <div class="ui">
 
-    <p class="text-gray-600 max-w-xl mx-auto mb-8">
-      Join thousands using Mighty AI to automate customer support, personal chats, and business conversations.
-    </p>
+    <!-- ═══ HERO ═══ -->
+    <section class="hero" style="position:relative;">
+      <div class="tag motion-fade" data-delay="0"><span class="pulse"></span> Online — ready for yours</div>
+      <div class="line1 motion-fade" data-delay="0.1"><span class="solid">When life pulls</span></div>
+      <div class="line2 motion-fade" data-delay="0.2"><span class="glow">Echo replies.</span></div>
+      <p class="motion-fade" data-delay="0.3">
+        Connect WhatsApp or Telegram once. Your AI holds every conversation
+        with your tone, your context, your warmth — while you live.
+      </p>
+      <div class="actions motion-fade" data-delay="0.4">
+        <a href="/register" class="primary">Create Your Echo <i data-lucide="arrow-right" style="width:16px;height:16px;"></i></a>
+        <a href="/login" class="ghost">Sign In</a>
+      </div>
+      <div class="metrics motion-fade" data-delay="0.5">
+        <div class="m">
+          <strong>12M+</strong>
+          messages handled
+        </div>
+        <div class="m">
+          <strong>99.7%</strong>
+          reply accuracy
+        </div>
+        <div class="m">
+          <strong>4.9★</strong>
+          user rating
+        </div>
+      </div>
+      <div class="scroll-hint">
+        <div class="bar"></div>
+        explore
+      </div>
+    </section>
 
-    <a href="/register"
-       class="bg-amber-600 hover:bg-amber-700 text-white font-semibold px-8 py-4 rounded-xl shadow transition">
-      Create Your Account
-    </a>
-  </section>
+    <!-- ═══ PROBLEM ═══ -->
+    <section>
+      <div class="problem">
+        <div class="sec-tag motion-reveal">The Gap</div>
+        <h2 class="motion-reveal" data-delay="0.1">You can't be everywhere.<br><span class="accent">Your AI can.</span></h2>
+        <p class="motion-reveal" data-delay="0.2">Every unread message is a missed opportunity — or a disappointed friend. Echo bridges the gap between your busy life and the people who reach out. It doesn't just reply. It represents you.</p>
+      </div>
+    </section>
 
-  <!-- FOOTER -->
-  <footer class="text-center py-6 text-gray-500">
-    © <%= new Date().getFullYear() %> Mighty AI — Building smart conversations.
-  </footer>
+    <!-- ═══ PROCESS ═══ -->
+    <section>
+      <div class="process">
+        <div class="sec-tag motion-reveal">How it works</div>
+        <h2 class="motion-reveal" data-delay="0.05">Three moves. <span class="fade-txt">You're covered.</span></h2>
+        <div class="proc-grid">
+          <div class="proc-card motion-reveal" data-delay="0.1">
+            <span class="step">01</span>
+            <div class="ico"><i data-lucide="link-2" style="width:18px;height:18px;"></i></div>
+            <h3>Link</h3>
+            <p>QR scan for WhatsApp, or one-click Telegram. No config. No hassle.</p>
+          </div>
+          <div class="proc-card motion-reveal" data-delay="0.2">
+            <span class="step">02</span>
+            <div class="ico"><i data-lucide="brain-circuit" style="width:18px;height:18px;"></i></div>
+            <h3>It learns you</h3>
+            <p>Reads your chat style — tone, vocabulary, pace — and mirrors it.</p>
+          </div>
+          <div class="proc-card motion-reveal" data-delay="0.3">
+            <span class="step">03</span>
+            <div class="ico"><i data-lucide="cloud-off" style="width:18px;height:18px;"></i></div>
+            <h3>You log off</h3>
+            <p>Sleep, work, fly. Echo keeps every conversation warm and alive.</p>
+          </div>
+        </div>
+      </div>
+    </section>
 
+    <!-- ═══ FEATURES ═══ -->
+    <section>
+      <div class="features">
+        <div class="sec-tag motion-reveal">Capabilities</div>
+        <h2 class="motion-reveal" data-delay="0.05">What <span class="soft">Echo handles</span></h2>
+        <div class="f-list">
+          <div class="f-item motion-reveal" data-delay="0.05"><i data-lucide="building-2" style="width:16px;height:16px;"></i><span class="label">Client inquiries while you're in meetings</span></div>
+          <div class="f-item motion-reveal" data-delay="0.1"><i data-lucide="users" style="width:16px;height:16px;"></i><span class="label">Friend check-ins when you're offline</span></div>
+          <div class="f-item motion-reveal" data-delay="0.15"><i data-lucide="globe" style="width:16px;height:16px;"></i><span class="label">Family messages across time zones</span></div>
+          <div class="f-item motion-reveal" data-delay="0.2"><i data-lucide="headset" style="width:16px;height:16px;"></i><span class="label">Support tickets via WhatsApp business</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ TESTIMONIAL ═══ -->
+    <section>
+      <div class="testimonial motion-reveal">
+        <div class="stars">★★★★★</div>
+        <blockquote>
+          I was backpacking through Patagonia with no signal for 5 days.
+          Came back to 80+ messages. Echo had replied to every single one.
+          My mom still doesn't know it wasn't me.
+        </blockquote>
+        <cite>— Maya R., 2-year user</cite>
+      </div>
+    </section>
+
+    <!-- ═══ CTA ═══ -->
+    <section class="cta">
+      <div class="motion-reveal">
+        <h2>Your life doesn't pause.<br><span class="grad">Echo doesn't either.</span></h2>
+        <p>Free to start. No credit card. Your AI twin is one click away.</p>
+        <a href="/register" class="btn-glow">Claim Your Echo <i data-lucide="arrow-right" style="width:16px;height:16px;"></i></a>
+      </div>
+    </section>
+
+    <footer>
+      © <%= new Date().getFullYear() %> Echo — your AI presence
+    </footer>
+  </div>
+
+  <!-- ═══ THREE.JS ═══ -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module">
+    import * as THREE from 'three';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+
+    const canvas = document.getElementById('canvas');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x02020a, 0.02);
+
+    const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 200);
+    camera.position.set(0, 1, 35);
+
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 0.8;
+
+    // ─── BLOOM ───
+    const composer = new EffectComposer(renderer);
+    const renderPass = new RenderPass(scene, camera);
+    composer.addPass(renderPass);
+    const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.3, 0.2, 0.05);
+    composer.addPass(bloomPass);
+
+    scene.add(new THREE.AmbientLight(0x111133, 0.4));
+
+    const L = (color, pos, intensity = 1.5) => {
+      const l = new THREE.DirectionalLight(color, intensity);
+      l.position.set(...pos);
+      scene.add(l);
+    };
+    L(0x06b6d4, [8, 10, 5], 2);
+    L(0x8b5cf6, [-8, -3, 8], 1.8);
+    L(0xd946ef, [0, -10, -5], 1.2);
+
+    // ─── ORB RING ───
+    const ring = new THREE.Group();
+    scene.add(ring);
+
+    const N = 150;
+    const orbs = [];
+    const orbPositions = [];
+    const R = 5.5;
+
+    for (let i = 0; i < N; i++) {
+      const theta = (i / N) * Math.PI * 2;
+      const r = R + (Math.random() - 0.5) * 2;
+      const yOff = (Math.random() - 0.5) * 4;
+      const size = 0.05 + Math.random() * 0.12;
+      const hue = 0.52 + Math.random() * 0.38;
+      const c = new THREE.Color().setHSL(hue, 0.8, 0.5);
+      const m = new THREE.MeshPhysicalMaterial({
+        color: c, emissive: c, emissiveIntensity: 0.6,
+        transparent: true, opacity: 0.2 + Math.random() * 0.6,
+        metalness: 0.1, roughness: 0.2,
+      });
+      const mesh = new THREE.Mesh(new THREE.SphereGeometry(size, 8, 8), m);
+      const x = Math.cos(theta) * r, z = Math.sin(theta) * r;
+      mesh.position.set(x, yOff, z);
+      mesh.userData = { theta, r, yOff, speed: 0.15 + Math.random() * 0.4, phase: Math.random() * Math.PI * 2, base: m.opacity, hue };
+      ring.add(mesh);
+      orbs.push(mesh);
+      orbPositions.push({ x, y: yOff, z });
+    }
+
+    // ─── CONSTELLATION LINES BETWEEN ORBS ───
+    const lineMat = new THREE.LineBasicMaterial({ color: 0x8b5cf6, transparent: true, opacity: 0.04 });
+    for (let i = 0; i < orbPositions.length; i += 3) {
+      for (let j = i + 1; j < Math.min(i + 8, orbPositions.length); j += 2) {
+        const dx = orbPositions[i].x - orbPositions[j].x;
+        const dy = orbPositions[i].y - orbPositions[j].y;
+        const dz = orbPositions[i].z - orbPositions[j].z;
+        if (Math.sqrt(dx*dx + dy*dy + dz*dz) < 4) {
+          const g = new THREE.BufferGeometry().setFromPoints([
+            new THREE.Vector3(orbPositions[i].x, orbPositions[i].y, orbPositions[i].z),
+            new THREE.Vector3(orbPositions[j].x, orbPositions[j].y, orbPositions[j].z),
+          ]);
+          ring.add(new THREE.Line(g, lineMat.clone()));
+        }
+      }
+    }
+
+    // ─── TRAVELING BRIGHT ORBS ───
+    const travelers = [];
+    for (let i = 0; i < 6; i++) {
+      const size = 0.15 + Math.random() * 0.1;
+      const hue = (i / 6 + 0.5) % 1;
+      const c = new THREE.Color().setHSL(hue, 1, 0.6);
+      const m = new THREE.MeshPhysicalMaterial({
+        color: c, emissive: c, emissiveIntensity: 2,
+        transparent: true, opacity: 0.9,
+      });
+      const mesh = new THREE.Mesh(new THREE.SphereGeometry(size, 12, 12), m);
+      const angle = (i / 6) * Math.PI * 2;
+      mesh.position.set(Math.cos(angle) * 5.5, 0, Math.sin(angle) * 5.5);
+      mesh.userData = { angle, radius: 5.5, speed: 0.3 + Math.random() * 0.2, yAmp: 1 + Math.random() * 2, yPhase: Math.random() * Math.PI * 2 };
+      ring.add(mesh);
+      travelers.push(mesh);
+    }
+
+    // ─── FLOATING GEOMETRIES ───
+    const extras = new THREE.Group();
+    scene.add(extras);
+
+    const makeExtra = (geo, color, pos, scale, opacity = 0.08) => {
+      const m = new THREE.MeshPhysicalMaterial({
+        color, metalness: 0.5, roughness: 0.1,
+        transparent: true, opacity, wireframe: true,
+      });
+      const mesh = new THREE.Mesh(geo, m);
+      mesh.position.set(...pos);
+      mesh.scale.set(scale, scale, scale);
+      mesh.userData = { rotSpeed: 0.2 + Math.random() * 0.3, floatAmp: 0.3 + Math.random() * 0.5, floatSpeed: 0.5 + Math.random() * 0.5, phase: Math.random() * Math.PI * 2, baseY: pos[1] };
+      extras.add(mesh);
+      return mesh;
+    };
+
+    const extraShapes = [
+      makeExtra(new THREE.IcosahedronGeometry(1), 0x8b5cf6, [-12, 3, -18], 1.4, 0.1),
+      makeExtra(new THREE.TorusKnotGeometry(0.8, 0.3, 64, 8), 0x06b6d4, [14, -2, -22], 1.2, 0.08),
+      makeExtra(new THREE.OctahedronGeometry(0.9), 0xd946ef, [-10, -5, -25], 1.3, 0.07),
+      makeExtra(new THREE.TorusGeometry(1, 0.3, 16, 48), 0xf59e0b, [16, 4, -15], 1, 0.06),
+    ];
+
+    // ─── BRAIN DOME ───
+    const dome = new THREE.Group();
+    scene.add(dome);
+    const pts = [];
+    for (let i = 0; i < 250; i++) {
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(2 * Math.random() - 1);
+      const r = 7.5 + Math.random() * 2.5;
+      const p = { x: Math.sin(phi) * Math.cos(theta) * r, y: Math.sin(phi) * Math.sin(theta) * r, z: Math.cos(phi) * r };
+      pts.push(p);
+      const m = new THREE.MeshBasicMaterial({ color: 0x8b5cf6, transparent: true, opacity: 0.08 });
+      const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.04, 4, 4), m);
+      mesh.position.set(p.x, p.y, p.z);
+      dome.add(mesh);
+    }
+    for (let i = 0; i < pts.length; i++) {
+      for (let j = i + 1; j < pts.length; j++) {
+        const d = Math.sqrt((pts[i].x-pts[j].x)**2 + (pts[i].y-pts[j].y)**2 + (pts[i].z-pts[j].z)**2);
+        if (d < 2.2 && Math.random() < 0.12) {
+          const g = new THREE.BufferGeometry().setFromPoints([
+            new THREE.Vector3(pts[i].x, pts[i].y, pts[i].z),
+            new THREE.Vector3(pts[j].x, pts[j].y, pts[j].z),
+          ]);
+          const l = new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0x8b5cf6, transparent: true, opacity: 0.02 }));
+          dome.add(l);
+        }
+      }
+    }
+
+    // ─── PARTICLES ───
+    const Np = 2000;
+    const pos = new Float32Array(Np * 3);
+    for (let i = 0; i < Np * 3; i++) pos[i] = (Math.random() - 0.5) * 100;
+    const pg = new THREE.BufferGeometry();
+    pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const pm = new THREE.PointsMaterial({
+      color: 0xffffff, size: 0.025, transparent: true, opacity: 0.08,
+      blending: THREE.AdditiveBlending, sizeAttenuation: true,
+    });
+    const particles = new THREE.Points(pg, pm);
+    scene.add(particles);
+
+    // ─── MOUSE ───
+    let mx = 0, my = 0, tmx = 0, tmy = 0;
+    document.addEventListener('mousemove', (e) => {
+      tmx = (e.clientX / window.innerWidth) * 2 - 1;
+      tmy = -(e.clientY / window.innerHeight) * 2 + 1;
+    });
+
+    // ─── RESIZE ───
+    window.addEventListener('resize', () => {
+      const w = window.innerWidth, h = window.innerHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+      composer.setSize(w, h);
+    });
+
+    // ─── ANIMATE ───
+    const clk = new THREE.Clock();
+
+    function tick() {
+      const t = clk.getElapsedTime();
+
+      mx += (tmx - mx) * 0.015;
+      my += (tmy - my) * 0.015;
+
+      // Ring rotation
+      ring.rotation.y = t * 0.1;
+      ring.rotation.x = Math.sin(t * 0.07) * 0.04;
+      ring.rotation.z = Math.cos(t * 0.05) * 0.02;
+
+      // Animate orbs
+      orbs.forEach((o, i) => {
+        const th = o.userData.theta + t * o.userData.speed * 0.08;
+        o.position.x = Math.cos(th) * o.userData.r;
+        o.position.z = Math.sin(th) * o.userData.r;
+        o.position.y = o.userData.yOff + Math.sin(t * o.userData.speed + o.userData.phase) * 0.6;
+        o.material.opacity = o.userData.base * (0.4 + Math.sin(t * 0.6 + i * 0.1) * 0.3);
+        o.material.emissive.setHSL((o.userData.hue + Math.sin(t * 0.05 + i * 0.01) * 0.05) % 1, 0.8, 0.5);
+      });
+
+      // Traveling orbs
+      travelers.forEach((tr, i) => {
+        const a = tr.userData.angle + t * tr.userData.speed;
+        tr.position.x = Math.cos(a) * tr.userData.radius;
+        tr.position.z = Math.sin(a) * tr.userData.radius;
+        tr.position.y = Math.sin(t * tr.userData.speed * 2 + tr.userData.yPhase) * tr.userData.yAmp;
+      });
+
+      // Mouse parallax
+      ring.position.x += (mx * 5 - ring.position.x) * 0.008;
+      ring.position.y += (-my * 3 - ring.position.y) * 0.008;
+
+      // Extra shapes
+      extras.position.x += (mx * 3 - extras.position.x) * 0.005;
+      extras.position.y += (-my * 2 - extras.position.y) * 0.005;
+      extraShapes.forEach((s) => {
+        s.rotation.x += s.userData.rotSpeed * 0.01;
+        s.rotation.y += s.userData.rotSpeed * 0.015;
+        s.position.y = s.userData.baseY + Math.sin(t * s.userData.floatSpeed + s.userData.phase) * s.userData.floatAmp;
+      });
+
+      // Dome
+      dome.rotation.y = t * 0.025;
+      dome.rotation.x = Math.sin(t * 0.015) * 0.08;
+
+      // Particles
+      particles.rotation.y = t * 0.003;
+
+      // Camera
+      camera.position.x += (mx * 1.5 - camera.position.x) * 0.006;
+      camera.position.y += (-my * 1 - camera.position.y) * 0.006;
+      camera.lookAt(0, 0, 0);
+
+      composer.render();
+      requestAnimationFrame(tick);
+    }
+    tick();
+
+    // ─── LUCIDE ICONS ───
+    lucide.createIcons();
+
+    // ─── MOTION ENTER ANIMATIONS (spring-like, stagger) ───
+    const faders = document.querySelectorAll('.motion-fade');
+    faders.forEach((el, i) => {
+      const delay = parseFloat(el.dataset.delay || 0);
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(24px)';
+      el.style.transition = `opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1) ${delay}s, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1) ${delay}s`;
+      requestAnimationFrame(() => {
+        el.style.opacity = '1';
+        el.style.transform = 'translateY(0)';
+      });
+    });
+
+    const reveals = document.querySelectorAll('.motion-reveal');
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          const el = e.target;
+          const delay = parseFloat(el.dataset.delay || 0);
+          el.style.transition = `opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1) ${delay}s, transform 0.9s cubic-bezier(0.16, 1, 0.3, 1) ${delay}s`;
+          el.style.opacity = '1';
+          el.style.transform = 'translateY(0)';
+          obs.unobserve(el);
+        }
+      });
+    }, { threshold: 0.08 });
+
+    reveals.forEach(r => {
+      r.style.opacity = '0';
+      r.style.transform = 'translateY(40px)';
+      obs.observe(r);
+    });
+  </script>
 </body>
 </html>

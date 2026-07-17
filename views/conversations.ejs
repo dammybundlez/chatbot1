@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Conversations — Echo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    * { margin:0;padding:0;box-sizing:border-box; }
+    body { font-family:'Plus Jakarta Sans',system-ui,sans-serif; background:#02020a; color:#fff; display:flex; min-height:100vh; }
+    .main { flex:1; display:flex; flex-direction:column; }
+    .content { flex:1; padding:1.5rem; }
+    h1 { font-size:1.3rem; font-weight:700; margin-bottom:0.25rem; }
+    .sub { font-size:0.85rem; color:rgba(255,255,255,0.45); margin-bottom:1.5rem; }
+    .conv-list { display:flex; flex-direction:column; gap:8px; }
+    .conv { display:flex; justify-content:space-between; align-items:center; padding:0.8rem 1.2rem; background:rgba(255,255,255,0.015); border:1px solid rgba(255,255,255,0.04); border-radius:12px; text-decoration:none; color:#fff; transition:0.2s; }
+    .conv:hover { background:rgba(255,255,255,0.03); border-color:rgba(255,255,255,0.08); }
+    .conv .contact { font-weight:600; font-size:0.9rem; }
+    .conv .platform { font-size:0.7rem; font-weight:600; text-transform:uppercase; padding:2px 8px; border-radius:4px; }
+    .conv .platform.wa { background:rgba(37,211,102,0.1); color:#25d366; }
+    .conv .platform.tg { background:rgba(0,136,204,0.1); color:#0088cc; }
+    .conv .time { font-size:0.75rem; color:rgba(255,255,255,0.25); }
+    .conv .preview { font-size:0.8rem; color:rgba(255,255,255,0.35); margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:300px; }
+    .empty { text-align:center; padding:3rem; color:rgba(255,255,255,0.15); }
+  </style>
+</head>
+<body>
+  <%- include('partials/aside') %>
+  <div class="main">
+    <%- include('partials/header') %>
+    <div class="content">
+      <h1>Conversations</h1>
+      <p class="sub"><%= conversations.length %> contact<%= conversations.length !== 1 ? 's' : '' %></p>
+      <% if (conversations.length === 0) { %>
+        <div class="empty">No conversations yet. Start chatting on WhatsApp or Telegram.</div>
+      <% } else { %>
+        <div class="conv-list">
+          <% conversations.forEach(c => { %>
+            <% const lastMsg = c.messages?.[c.messages.length - 1]; %>
+            <a href="/conversations/<%= encodeURIComponent(c.contact) %>" class="conv">
+              <div>
+                <div class="contact"><%= c.contact %></div>
+                <div class="preview"><%= lastMsg?.content?.substring(0,80) || 'No messages' %></div>
+              </div>
+              <div style="text-align:right;">
+                <span class="platform <%= c.platform %>"><%= c.platform %></span>
+                <div class="time"><%= new Date(c.updatedAt).toLocaleDateString() %></div>
+              </div>
+            </a>
+          <% }) %>
+        </div>
+        <% if (pages > 1) { %>
+          <div style="display:flex;align-items:center;justify-content:center;gap:0.5rem;margin-top:1.5rem;">
+            <% if (page > 1) { %>
+              <a href="?page=<%= page - 1 %>" style="padding:0.4rem 0.8rem;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:8px;color:rgba(255,255,255,0.6);text-decoration:none;font-size:0.8rem;">← Prev</a>
+            <% } %>
+            <span style="font-size:0.8rem;color:rgba(255,255,255,0.35);">Page <%= page %> of <%= pages %></span>
+            <% if (page < pages) { %>
+              <a href="?page=<%= page + 1 %>" style="padding:0.4rem 0.8rem;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:8px;color:rgba(255,255,255,0.6);text-decoration:none;font-size:0.8rem;">Next →</a>
+            <% } %>
+          </div>
+        <% } %>
+      <% } %>
+    </div>
+  </div>
+</body>
+</html>

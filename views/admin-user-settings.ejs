@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= user.name %> — Settings — Echo Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin:0;padding:0;box-sizing:border-box; }
+    body { font-family:'Plus Jakarta Sans',system-ui,sans-serif; background:#02020a; color:#fff; min-height:100vh; }
+    header { display:flex; justify-content:space-between; align-items:center; padding:16px 6%; background:rgba(10,10,20,0.6); backdrop-filter:blur(12px); border-bottom:1px solid rgba(255,255,255,0.03); }
+    header h1 { font-size:1.2rem; font-weight:700; }
+    header h1 span { background:linear-gradient(135deg,#06b6d4,#8b5cf6); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    header nav { display:flex; gap:12px; align-items:center; }
+    header nav a { padding:8px 16px; border-radius:10px; font-size:0.85rem; font-weight:600; text-decoration:none; color:rgba(255,255,255,0.6); transition:0.2s; }
+    header nav a:hover { color:#fff; background:rgba(255,255,255,0.03); }
+    header nav a.btn { background:linear-gradient(135deg,#06b6d4,#8b5cf6); color:#fff; }
+    header nav a.btn:hover { box-shadow:0 0 30px rgba(139,92,246,0.2); }
+    main { padding:2rem 6%; max-width:720px; margin:0 auto; }
+    .card { background:rgba(255,255,255,0.015); border:1px solid rgba(255,255,255,0.04); border-radius:20px; padding:2rem; }
+    .card h2 { font-size:1.1rem; font-weight:700; margin-bottom:1.5rem; }
+    .user-info { margin-bottom:2rem; }
+    .user-info p { font-size:0.9rem; color:rgba(255,255,255,0.5); margin-bottom:0.3rem; }
+    .user-info p strong { color:#fff; }
+    .field { margin-bottom:1.2rem; }
+    .field .label { font-size:0.75rem; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; color:rgba(255,255,255,0.3); margin-bottom:0.3rem; }
+    .field .value { padding:0.75rem 1rem; background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.04); border-radius:10px; font-size:0.9rem; color:rgba(255,255,255,0.7); white-space:pre-wrap; word-break:break-word; }
+    .field .value.empty { color:rgba(255,255,255,0.2); font-style:italic; }
+    .pill { display:inline-block; padding:3px 10px; border-radius:20px; font-size:0.75rem; font-weight:600; }
+    .pill.on { background:rgba(34,197,94,0.1); color:#4ade80; border:1px solid rgba(34,197,94,0.15); }
+    .pill.off { background:rgba(239,68,68,0.1); color:#f87171; border:1px solid rgba(239,68,68,0.15); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Echo <span>Admin</span></h1>
+    <nav>
+      <a href="/admin/dashboard">Dashboard</a>
+      <a href="/admin/logout" class="btn">Logout</a>
+    </nav>
+  </header>
+  <main>
+    <div class="card">
+      <h2>Settings: <%= user.name %></h2>
+      <div class="user-info">
+        <p><strong>Email:</strong> <%= user.email %></p>
+        <p><strong>Registered:</strong> <%= new Date(user.createdAt).toLocaleString() %></p>
+        <p><strong>ID:</strong> <%= user._id %></p>
+      </div>
+
+      <% if (user.settings && Object.keys(user.settings).length > 0) { %>
+        <div class="field">
+          <div class="label">Personality</div>
+          <div class="value <%= !user.settings.personality ? 'empty' : '' %>">
+            <%= user.settings.personality || 'Not set (uses default prompt)' %>
+          </div>
+        </div>
+        <div class="field">
+          <div class="label">Auto-reply</div>
+          <div><span class="pill <%= user.settings.autoReply ? 'on' : 'off' %>"><%= user.settings.autoReply ? 'ON' : 'OFF' %></span></div>
+        </div>
+        <div class="field">
+          <div class="label">Response Delay (seconds)</div>
+          <div class="value"><%= user.settings.delay ?? 0 %></div>
+        </div>
+        <div class="field">
+          <div class="label">WhatsApp Enabled</div>
+          <div><span class="pill <%= user.settings.waEnabled ? 'on' : 'off' %>"><%= user.settings.waEnabled ? 'ON' : 'OFF' %></span></div>
+        </div>
+        <div class="field">
+          <div class="label">Telegram Enabled</div>
+          <div><span class="pill <%= user.settings.tgEnabled ? 'on' : 'off' %>"><%= user.settings.tgEnabled ? 'ON' : 'OFF' %></span></div>
+        </div>
+      <% } else { %>
+        <div class="value empty">No custom settings configured. Uses defaults.</div>
+      <% } %>
+    </div>
+  </main>
+</body>
+</html>

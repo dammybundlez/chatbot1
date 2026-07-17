@@ -1,46 +1,143 @@
-<div id="overlay" class="fixed inset-0 bg-black bg-opacity-40 hidden md:hidden z-40"></div>
+<style>
+  #aside-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.6);
+    display: none;
+    z-index: 40;
+  }
+  #aside-overlay.show { display: block; }
+  @media (min-width: 768px) {
+    #aside-overlay.show { display: none !important; }
+  }
+  .aside-sidebar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 100vh;
+    width: 256px;
+    background: #0a0a14;
+    border-right: 1px solid rgba(255,255,255,0.03);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+    z-index: 50;
+    overflow-y: auto;
+  }
+  .aside-sidebar.show { transform: translateX(0); }
+  @media (min-width: 768px) {
+    .aside-sidebar {
+      position: sticky;
+      transform: translateX(0);
+    }
+    .aside-sidebar.show { transform: translateX(0); }
+    #aside-overlay { display: none !important; }
+  }
 
-<aside id="sidebar" class="fixed md:static left-0 top-0 w-64 bg-white h-screen border-r border-gray-100 p-6 transform -translate-x-full md:translate-x-0 transition-transform duration-300 z-50">
+  .aside-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 32px;
+    padding: 0 8px;
+  }
+  .aside-brand .mark {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #06b6d4, #8b5cf6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+  }
+  .aside-brand .name {
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 0.5px;
+  }
+  .aside-brand .sub {
+    font-size: 12px;
+    font-weight: 300;
+    color: rgba(255,255,255,0.25);
+    margin-left: 2px;
+  }
 
-  <!-- BRAND -->
-  <div class="flex items-center space-x-2 mb-8">
-    <i data-lucide="bot" class="w-7 h-7 text-amber-600"></i>
-    <h1 class="text-2xl font-extrabold text-amber-600">Mighty AI</h1>
+  .aside-nav { flex: 1; }
+  .aside-nav a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    color: rgba(255,255,255,0.5);
+    transition: all 0.2s;
+    margin-bottom: 2px;
+  }
+  .aside-nav a svg { flex-shrink: 0; opacity: 0.5; transition: 0.2s; }
+  .aside-nav a:hover { color: #fff; background: rgba(255,255,255,0.04); }
+  .aside-nav a:hover svg { opacity: 1; }
+
+  .aside-footer {
+    padding-top: 16px;
+    border-top: 1px solid rgba(255,255,255,0.03);
+  }
+  .aside-footer a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    color: rgba(248,113,113,0.6);
+    transition: all 0.2s;
+  }
+  .aside-footer a svg { flex-shrink: 0; opacity: 0.6; transition: 0.2s; }
+  .aside-footer a:hover { color: rgba(248,113,113,0.9); background: rgba(239,68,68,0.06); }
+  .aside-footer a:hover svg { opacity: 1; }
+</style>
+
+<div id="aside-overlay" class="aside-overlay"></div>
+
+<aside id="sidebar" class="aside-sidebar">
+  <div class="aside-brand">
+    <div class="mark">E</div>
+    <div>
+      <span class="name">ECHO</span>
+      <span class="sub">// ai</span>
+    </div>
   </div>
 
-  <!-- NAV LINKS -->
-  <nav class="space-y-2">
-    <a href="/dashboard" 
-      class="flex items-center space-x-3 px-4 py-2 rounded-lg hover:bg-amber-50 transition-all font-semibold text-gray-700">
-      <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+  <nav class="aside-nav">
+    <a href="/dashboard">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
       <span>Dashboard</span>
     </a>
-
-    <a href="/telegram" 
-      class="flex items-center space-x-3 px-4 py-2 rounded-lg hover:bg-amber-50 transition-all font-semibold text-gray-700">
-      <i data-lucide="send" class="w-5 h-5"></i>
-      <span>Telegram Bot</span>
+    <a href="/telegram">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+      <span>Telegram</span>
     </a>
-
-    <a href="/whatsapp" 
-      class="flex items-center space-x-3 px-4 py-2 rounded-lg hover:bg-amber-50 transition-all font-semibold text-gray-700">
-      <i data-lucide="smartphone" class="w-5 h-5"></i>
-      <span>WhatsApp Bot</span>
+    <a href="/whatsapp">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span>WhatsApp</span>
     </a>
-
-    <a href="/settings" 
-      class="flex items-center space-x-3 px-4 py-2 rounded-lg hover:bg-amber-50 transition-all font-semibold text-gray-700">
-      <i data-lucide="settings" class="w-5 h-5"></i>
+    <a href="/settings">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
       <span>Settings</span>
     </a>
+  </nav>
 
-    <a href="/logout" 
-      class="flex items-center space-x-3 px-4 py-2 rounded-lg hover:bg-red-50 transition-all font-semibold text-red-600 mt-6">
-      <i data-lucide="log-out" class="w-5 h-5"></i>
+  <div class="aside-footer">
+    <a href="/logout">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
       <span>Logout</span>
     </a>
-  </nav>
+  </div>
 </aside>
-
-<!-- SCRIPT -->
-

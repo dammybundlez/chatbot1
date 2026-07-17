@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Broadcast — Echo Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin:0;padding:0;box-sizing:border-box; }
+    body { font-family:'Plus Jakarta Sans',system-ui,sans-serif; background:#02020a; color:#fff; min-height:100vh; }
+    header { display:flex;justify-content:space-between;align-items:center;padding:16px 6%;background:rgba(10,10,20,0.6);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,0.03); }
+    header h1 { font-size:1.2rem; } header h1 span { background:linear-gradient(135deg,#06b6d4,#8b5cf6);-webkit-background-clip:text;-webkit-text-fill-color:transparent; }
+    header nav a { padding:8px 14px;border-radius:10px;font-size:0.85rem;font-weight:600;text-decoration:none;color:rgba(255,255,255,0.5);transition:0.2s; }
+    header nav a:hover { color:#fff;background:rgba(255,255,255,0.03); }
+    main { padding:2rem 6%; max-width:640px; margin:0 auto; }
+    .card { background:rgba(255,255,255,0.015);border:1px solid rgba(255,255,255,0.04);border-radius:20px;padding:1.5rem; }
+    .card h2 { font-size:1rem;font-weight:700;margin-bottom:0.3rem; }
+    .sub { font-size:0.85rem;color:rgba(255,255,255,0.3);margin-bottom:1.2rem; }
+    .form-group { margin-bottom:1rem; }
+    label { display:block;font-size:0.8rem;font-weight:600;color:rgba(255,255,255,0.4);margin-bottom:0.3rem; }
+    textarea, select { width:100%;padding:0.6rem 0.9rem;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:10px;color:#fff;font-size:0.85rem;font-family:inherit;outline:none; }
+    textarea:focus, select:focus { border-color:rgba(139,92,246,0.3); }
+    textarea { min-height:100px;resize:vertical; }
+    select option { background:#0e0e1a; }
+    .btn { width:100%;padding:0.7rem;border:none;border-radius:10px;font-size:0.9rem;font-weight:600;font-family:inherit;cursor:pointer;background:linear-gradient(135deg,#06b6d4,#8b5cf6);color:#fff;transition:0.3s; }
+    .btn:hover { box-shadow:0 0 40px rgba(139,92,246,0.2); }
+    #result { margin-top:1rem;padding:0.6rem 1rem;border-radius:10px;font-size:0.85rem;display:none; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Echo <span>Broadcast</span></h1>
+    <nav><a href="/admin/dashboard">Dashboard</a><a href="/admin/logout">Logout</a></nav>
+  </header>
+  <main>
+    <div class="card">
+      <h2>Send Broadcast</h2>
+      <p class="sub">Send a message to all connected users via their bots.</p>
+      <form id="broadcast-form">
+        <div class="form-group">
+          <label>Target users</label>
+          <select id="userIds">
+            <option value="all">All connected users</option>
+            <% users.forEach(u => { %>
+              <option value="<%= u._id %>"><%= u.name %> (<%= u.email %>)</option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Platform</label>
+          <select id="platform">
+            <option value="both">Both WhatsApp & Telegram</option>
+            <option value="whatsapp">WhatsApp Only</option>
+            <option value="telegram">Telegram Only</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Message</label>
+          <textarea id="message" placeholder="Type your broadcast message..." required></textarea>
+        </div>
+        <button type="submit" class="btn">Send Broadcast</button>
+      </form>
+      <div id="result"></div>
+    </div>
+  </main>
+  <script>
+    document.getElementById("broadcast-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = e.target.querySelector("button");
+      btn.disabled = true; btn.textContent = "Sending...";
+      const res = await fetch("/admin/broadcast", {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({
+          userIds: document.getElementById("userIds").value,
+          platform: document.getElementById("platform").value,
+          message: document.getElementById("message").value
+        })
+      });
+      const data = await res.json();
+      const el = document.getElementById("result");
+      el.style.display = "block";
+      if(data.success) { el.style.background = "rgba(34,197,94,0.08)"; el.style.border = "1px solid rgba(34,197,94,0.12)"; el.style.color = "#4ade80"; el.textContent = `✅ Sent to ${data.sent} user(s)`; }
+      else { el.style.background = "rgba(239,68,68,0.08)"; el.style.border = "1px solid rgba(239,68,68,0.12)"; el.style.color = "#f87171"; el.textContent = "❌ " + (data.message || "Failed"); }
+      btn.disabled = false; btn.textContent = "Send Broadcast";
+    });
+  </script>
+</body>
+</html>
